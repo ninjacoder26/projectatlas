@@ -1,0 +1,69 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { listAnnouncements, ANNOUNCEMENT_CATEGORIES, type AnnouncementCategory } from "@/lib/dispatch";
+import { EmptyState, PageHeader } from "@/components/ui";
+import { formatDayMonth, titleCase } from "@/lib/format";
+import { FilterNav } from "@/components/filter-nav";
+
+export const metadata: Metadata = { title: "Atlas Dispatch" };
+
+export default async function DispatchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const params = await searchParams;
+  const category = ANNOUNCEMENT_CATEGORIES.includes(params.category as AnnouncementCategory)
+    ? (params.category as AnnouncementCategory)
+    : null;
+  const announcements = await listAnnouncements({ category, limit: 50 });
+
+  return (
+    <div className="shell page page-dispatch">
+      <PageHeader
+        icon="book"
+        eyebrow="Atlas Dispatch"
+        title="The word from the team."
+        description="Platform updates, event notices and results, published here by the Atlas team."
+      />
+
+      <FilterNav
+        label="Filter posts by category"
+        activeHref={category ? `/dispatch?category=${category}` : "/dispatch"}
+        links={[
+          { href: "/dispatch", label: "All" },
+          ...ANNOUNCEMENT_CATEGORIES.map((item) => ({
+            href: `/dispatch?category=${item}`,
+            label: titleCase(item),
+          })),
+        ]}
+      />
+
+      {announcements.length === 0 ? (
+        <EmptyState title={category ? `No ${category} posts yet` : "Nothing posted yet"}>
+          Only published announcements show up here.
+        </EmptyState>
+      ) : (
+        <div className="rows stagger">
+          {announcements.map((item) => (
+            <Link className="row" href={`/dispatch/${item.slug}`} key={item.id}>
+              <div className="row-when">
+                {item.published_at ? formatDayMonth(item.published_at) : "Draft"}
+                <br />
+                <span className="faint">{titleCase(item.category)}</span>
+              </div>
+              <div>
+                <div className="row-title">
+                  {item.pinned ? <span style={{ color: "var(--accent)" }}>Pinned · </span> : null}
+                  {item.title}
+                </div>
+                {item.summary ? <div className="row-sub">{item.summary}</div> : null}
+              </div>
+              <div className="row-side">{item.author_name}</div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

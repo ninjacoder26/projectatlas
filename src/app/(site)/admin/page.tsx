@@ -1,0 +1,256 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { requireStaffPage } from "@/lib/auth/viewer";
+import { query } from "@/lib/db";
+import { can } from "@/lib/permissions";
+import { listAudit } from "@/lib/audit";
+import { listIrisDeliveries } from "@/lib/iris";
+import { formatDateTime, relativeTime, titleCase } from "@/lib/format";
+import { Notice } from "@/components/ui";
+import { Icon, type IconName } from "@/components/icons";
+
+export const metadata: Metadata = { title: "Administration" };
+
+type Metric = { label: string; value: number; href: string; icon: IconName };
+
+export default async function AdminOverview({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string; error?: string }>;
+}) {
+  const viewer = await requireStaffPage();
+  const messages = await searchParams;
+
+  const [counts, nextEvents, recentRegistrations, pendingProjects, audit, deliveries] =
+    await Promise.all([
+      query<{
+        pending_projects: string;
+        open_reports: string;
+        open_tournaments: string;
+        pending_submissions: string;
+        upcoming_events: string;
+        members: string;
+      }>(
+        `select
+           (select count(*) from projects where status = 'submitted')::text as pending_projects,
+           (select count(*) from reports where status in ('open', 'reviewing'))::text as open_reports,
+           (select count(*) from tournaments where status in ('registration', 'seeded', 'live'))::text as open_tournaments,
+           (select count(*) from hackathon_submissions where status in ('submitted', 'under_review'))::text as pending_submissions,
+           (select count(*) from events where status <> 'cancelled' and starts_at >= now())::text as upcoming_events,
+           (select count(*) from members where membership_state = 'member')::text as members`,
+      ),
+      query<{ title: string; slug: string; starts_at: Date; status: string; registered: number }>(
+        `select e.title, e.slug, e.starts_at, e.status,
+           (select count(*) from event_registrations r
+             where r.event_id = e.id and r.status in ('registered', 'attended'))::int as registered
+         from events e where e.starts_at >= now() and e.status <> 'cancelled'
+         order by e.starts_at limit 5`,
+      ),
+      query<{ username: string; global_name: string | null; created_at: Date; event: string; status: string }>(
+        `select m.username, m.global_name, r.created_at, e.title as event, r.status
+         from event_registrations r
+         join events e on e.id = r.event_id
+         join members m on m.discord_id = r.discord_id
+         order by r.created_at desc limit 6`,
+      ),
+      query<{ id: string; title: string; creator: string; created_at: Date }>(
+        `select p.id, p.title,
+           coalesce(nullif(m.global_name, ''), m.username, 'Unknown') as creator,
+           coalesce(p.submitted_at, p.updated_at) as created_at
+         from projects p left join members m on m.discord_id = p.creator_discord_id
+         where p.status = 'submitted' order by coalesce(p.submitted_at, p.updated_at) limit 6`,
+      ),
+      listAudit(8),
+      listIrisDeliveries(6),
+    ]);
+
+  const row = counts[0];
+  const metrics: Metric[] = [
+    { label: "Members", value: Number(row?.members ?? 0), href: "/admin/members", icon: "users" },
+    { label: "Upcoming events", value: Number(row?.upcoming_events ?? 0), href: "/admin/events", icon: "calendar" },
+    { label: "Open tournaments", value: Number(row?.open_tournaments ?? 0), href: "/admin/tournaments", icon: "trophy" },
+    { label: "Pending projects", value: Number(row?.pending_projects ?? 0), href: "/admin/projects", icon: "layers" },
+  ];
+
+  return (
+    <div>
+      <div className="admin-head">
+        <div>
+          <div className="eyebrow">Control panel</div>
+          <h1 style={{ marginTop: 8 }}>Overview</h1>
+          <p>What needs attention now. Everything links to where you act on it.</p>
+        </div>
+        <div className="head-actions">
+          {can(viewer.permissions, "dispatch.publish") ? (
+            <Link className="btn btn-primary btn-sm" href="/admin/dispatch">
+              Publish an update
+            </Link>
+          ) : null}
+        </div>
+      </div>
+
+      <Notice notice={messages.notice} error={messages.error} />
+
+      <div className="summary-grid">
+        {metrics.map((metric) => (
+          <div className="summary-cell" key={metric.label}>
+            <span className="summary-icon">
+              <Icon name={metric.icon} size={15} />
+            </span>
+            <div className="value">{metric.value}</div>
+            <div className="label">{metric.label}</div>
+            <Link href={metric.href}>
+              Open <Icon name="arrow-right" size={12} />
+            </Link>
+          </div>
+        ))}
+      </div>
+
+      <div className="admin-grid">
+        <section>
+          <div className="section-head">
+            <h2>Next events</h2>
+            <Link className="more" href="/admin/events">
+              Manage
+            </Link>
+          </div>
+          {nextEvents.length === 0 ? (
+            <p className="hint">No events scheduled. Create one from Events.</p>
+          ) : (
+            <div className="rows" style={{ borderTop: 0 }}>
+              {nextEvents.map((event) => (
+                <div className="row-plain" key={event.slug}>
+                  <span>
+                    <Link href={`/events/${event.slug}`}>{event.title}</Link>
+                    <br />
+                    <span className="hint">
+                      {formatDateTime(event.starts_at)} UTC · {event.registered} registered
+                    </span>
+                  </span>
+                  <span className="status">{titleCase(event.status.replace(/_/g, " "))}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section>
+          <div className="section-head">
+            <h2>Recent registrations</h2>
+            <span className="more">{recentRegistrations.length}</span>
+          </div>
+          {recentRegistrations.length === 0 ? (
+            <p className="hint">No event registrations yet.</p>
+          ) : (
+            <div className="rows" style={{ borderTop: 0 }}>
+              {recentRegistrations.map((registration, index) => (
+                <div className="row-plain" key={`${registration.username}-${index}`}>
+                  <span>
+                    {registration.global_name || registration.username}
+                    <br />
+                    <span className="hint">{registration.event}</span>
+                  </span>
+                  <span className="hint">{relativeTime(registration.created_at)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section>
+          <div className="section-head">
+            <h2>Projects waiting</h2>
+            <Link className="more" href="/admin/projects">
+              Review
+            </Link>
+          </div>
+          {pendingProjects.length === 0 ? (
+            <p className="hint">Nothing waiting for review.</p>
+          ) : (
+            <div className="rows" style={{ borderTop: 0 }}>
+              {pendingProjects.map((project) => (
+                <div className="row-plain" key={project.id}>
+                  <span>
+                    {project.title}
+                    <br />
+                    <span className="hint">
+                      {project.creator} · {relativeTime(project.created_at)}
+                    </span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section>
+          <div className="section-head">
+            <h2>Recent activity</h2>
+            {can(viewer.permissions, "audit.view") ? (
+              <Link className="more" href="/admin/audit">
+                Audit log
+              </Link>
+            ) : null}
+          </div>
+          {audit.length === 0 ? (
+            <p className="hint">No administrative activity recorded yet.</p>
+          ) : (
+            <div className="rows" style={{ borderTop: 0 }}>
+              {audit.map((entry) => (
+                <div className="row-plain" key={entry.id}>
+                  <span>
+                    {entry.summary}
+                    <br />
+                    <span className="hint">
+                      {entry.actor_name} · {relativeTime(entry.created_at)}
+                    </span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {can(viewer.permissions, "iris.manage") ? (
+        <section className="admin-section">
+          <div className="section-head">
+            <h2>Iris deliveries</h2>
+            <Link className="more" href="/admin/settings">
+              Settings
+            </Link>
+          </div>
+          {deliveries.length === 0 ? (
+            <p className="hint">
+              No Discord posts yet. Announcements and tournaments create deliveries once a channel is
+              configured.
+            </p>
+          ) : (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Queued</th>
+                    <th>Kind</th>
+                    <th>Status</th>
+                    <th>Detail</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {deliveries.map((delivery) => (
+                    <tr key={delivery.id}>
+                      <td className="num">{relativeTime(delivery.created_at)}</td>
+                      <td>{titleCase(delivery.kind)}</td>
+                      <td>{titleCase(delivery.status)}</td>
+                      <td>{delivery.last_error ?? delivery.payload.title ?? ""}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ) : null}
+    </div>
+  );
+}
