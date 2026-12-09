@@ -16,6 +16,7 @@ import { Markdown } from "@/lib/markdown";
 import { SubmitButton } from "@/components/submit-button";
 import { DefinitionList, Notice, StatusText } from "@/components/ui";
 import { BackLink } from "@/components/back-link";
+import { TimeLeft } from "@/components/time-left";
 
 export async function generateMetadata({
   params,
@@ -59,10 +60,10 @@ export default async function EventPage({
 
   return (
     <div className="shell page page-events">
+      <BackLink href="/events" label="Events" />
       <div className="split">
         <div>
-          <BackLink href="/events" label="Events" />
-          <header className="detail-head">
+          <header className="detail-head detail-head-tight">
             <div className="eyebrow">{titleCase(event.kind)}</div>
             <h1 className="detail-title">{event.title}</h1>
             {event.summary ? <p className="detail-lede">{event.summary}</p> : null}
@@ -70,6 +71,9 @@ export default async function EventPage({
               <StatusText tone={label.tone}>{label.text}</StatusText>
               <span>{formatDateTime(event.starts_at)} UTC</span>
               <span>{event.location}</span>
+              {event.starts_at.getTime() > Date.now() ? (
+                <TimeLeft to={event.starts_at.toISOString()} prefix="Starts in" />
+              ) : null}
             </div>
           </header>
 

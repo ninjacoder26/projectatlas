@@ -86,16 +86,23 @@ export function EmptyState({
   title,
   children,
   action,
+  icon = "spark",
 }: {
   title: string;
   children?: ReactNode;
   action?: ReactNode;
+  icon?: IconName;
 }) {
   return (
-    <div className="empty">
-      <strong>{title}</strong>
-      {children}
-      {action ? <div style={{ marginTop: 14 }}>{action}</div> : null}
+    <div className="empty empty-rich">
+      <span className="empty-icon" aria-hidden="true">
+        <Icon name={icon} size={18} />
+      </span>
+      <div className="empty-copy">
+        <strong>{title}</strong>
+        {children ? <div className="empty-text">{children}</div> : null}
+        {action ? <div className="empty-actions">{action}</div> : null}
+      </div>
     </div>
   );
 }

@@ -4,8 +4,9 @@ import { listProjects, PROJECT_CATEGORIES, type ProjectCategory } from "@/lib/pr
 import { listResources, RESOURCE_CATEGORIES } from "@/lib/resources";
 import { getEnv } from "@/lib/env";
 import { getViewer } from "@/lib/auth/viewer";
+import { ProjectCard } from "@/components/showcase";
 import { EmptyState, PageHeader, Section } from "@/components/ui";
-import { titleCase, truncate } from "@/lib/format";
+import { titleCase } from "@/lib/format";
 import { Markdown } from "@/lib/markdown";
 import { FilterNav } from "@/components/filter-nav";
 
@@ -44,9 +45,9 @@ export default async function WorkshopPage({
     <div className="shell page page-workshop">
       <PageHeader
         icon="layers"
-        eyebrow="Atlas Workshop"
-        title="What members are building."
-        description="Games, tools, bots and experiments, plus guides and references for your own work."
+        eyebrow="Workshop"
+        title="Projects from members"
+        description="Games, tools, bots and experiments. Browse the shelf, or add your own work."
         actions={
           canSubmit ? (
             <Link className="btn btn-primary" href="/workshop/new">
@@ -73,65 +74,53 @@ export default async function WorkshopPage({
       />
 
       {projects.length === 0 ? (
-        <EmptyState title={category ? `No ${category} projects yet` : "No projects yet"}>
-          Members submit projects from this page. Approved ones appear here.
+        <EmptyState
+          title={category ? `No ${category} projects yet` : "No projects yet"}
+          icon="layers"
+          action={
+            canSubmit ? (
+              <Link className="btn btn-primary" href="/workshop/new">
+                Submit the first project
+              </Link>
+            ) : (
+              <Link className="btn" href="/login?next=/workshop/new">
+                Sign in to submit
+              </Link>
+            )
+          }
+        >
+          Members post what they are working on, at any stage. Approved projects appear here with a
+          short description and links.
         </EmptyState>
       ) : (
-        <div className="rows projects stagger">
+        <div className="project-list">
           {projects.map((project) => (
-            <Link className="row row-2col" href={`/workshop/${project.slug}`} key={project.id}>
-              <div>
-                <div className="row-title">
-                  {project.featured ? <span style={{ color: "var(--accent)" }}>Featured · </span> : null}
-                  {project.title}
-                </div>
-                <div className="row-sub">{truncate(project.tagline, 140)}</div>
-                <div className="chips" style={{ marginTop: 9 }}>
-                  <span className="chip">{titleCase(project.category)}</span>
-                  <span className="chip">{titleCase(project.dev_status.replace(/_/g, " "))}</span>
-                  {project.technologies.slice(0, 3).map((tech) => (
-                    <span className="chip" key={tech}>{tech}</span>
-                  ))}
-                </div>
-              </div>
-              <div className="row-side">
-                {project.creator_name}
-                <br />
-                <span className="faint">
-                  {project.technologies.length > 0 ? `${project.technologies.length} tech` : ""}
-                </span>
-              </div>
-            </Link>
+            <ProjectCard project={project} key={project.id} />
           ))}
         </div>
       )}
 
-      <Section title="Resources" id="resources" className="reveal">
+      <Section title="Resources" id="resources">
         {resourceGroups.length === 0 ? (
-          <EmptyState title="No resources saved yet">
-            Guides and tools appear here. Until then, ask in the{" "}
-            <a
-              className="link-accent"
-              href="https://discord.com"
-              rel="noreferrer noopener"
-              target="_blank"
-            >
+          <EmptyState title="No resources saved yet" icon="book">
+            Guides and tools appear here once the team adds them. Until then, ask in the{" "}
+            <a className="link-accent" href="https://discord.com" rel="noreferrer noopener" target="_blank">
               Discord server
             </a>
             .
           </EmptyState>
         ) : (
-          <div className="stack" style={{ gap: 34 }}>
+          <div className="stack" style={{ gap: 30 }}>
             {resourceGroups.map((group) => (
               <div key={group.category}>
                 <div className="section-head">
-                  <h2>{titleCase(group.category === "discord" ? "In Discord" : group.category)}</h2>
+                  <h3>{titleCase(group.category === "discord" ? "In Discord" : group.category)}</h3>
                   <span className="more">{group.items.length}</span>
                 </div>
-                <p className="hint" style={{ marginTop: -10, marginBottom: 14 }}>
+                <p className="hint" style={{ marginTop: -8, marginBottom: 12 }}>
                   {RESOURCE_DESCRIPTIONS[group.category]}
                 </p>
-                <div className="rows stagger">
+                <div className="rows">
                   {group.items.map((resource) => {
                     const channelUrl =
                       resource.discord_channel_id && guildId
@@ -153,14 +142,7 @@ export default async function WorkshopPage({
                           <div className="row-sub">{resource.summary}</div>
                           {resource.body ? (
                             <details style={{ marginTop: 10 }}>
-                              <summary
-                                className="meta"
-                                style={{
-                                  cursor: "pointer",
-                                  fontSize: "var(--text-xs)",
-                                  fontFamily: "var(--font-mono)",
-                                }}
-                              >
+                              <summary className="meta" style={{ cursor: "pointer" }}>
                                 Read
                               </summary>
                               <div style={{ marginTop: 12 }}>

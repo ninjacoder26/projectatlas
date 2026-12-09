@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./theme.css";
+import "./refresh.css";
 
 export const dynamic = "force-dynamic";
 

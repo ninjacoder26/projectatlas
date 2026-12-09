@@ -159,6 +159,7 @@ export default async function HomePage() {
                 <Icon name="clock" size={13} /> All times in UTC
               </span>
             </div>
+
           </div>
 
           <aside className="hero-panel" aria-label="What is happening in Atlas">

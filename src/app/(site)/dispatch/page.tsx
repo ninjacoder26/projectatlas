@@ -22,8 +22,8 @@ export default async function DispatchPage({
     <div className="shell page page-dispatch">
       <PageHeader
         icon="book"
-        eyebrow="Atlas Dispatch"
-        title="Updates from the Atlas team."
+        eyebrow="Dispatch"
+        title="Updates from the team"
         description="Release notes, event notices and results. Only published posts appear here."
       />
 
@@ -40,21 +40,29 @@ export default async function DispatchPage({
       />
 
       {announcements.length === 0 ? (
-        <EmptyState title={category ? `No ${category} posts yet` : "Nothing posted yet"}>
-          Only published announcements show up here.
+        <EmptyState
+          title={category ? `No ${category} posts yet` : "Nothing published yet"}
+          icon="book"
+          action={
+            <Link className="btn" href="/events">
+              Browse events
+            </Link>
+          }
+        >
+          Announcements, release notes and results land here.
         </EmptyState>
       ) : (
-        <div className="rows stagger">
+        <div className="rows">
           {announcements.map((item) => (
             <Link className="row" href={`/dispatch/${item.slug}`} key={item.id}>
               <div className="row-when">
                 {item.published_at ? formatDayMonth(item.published_at) : "Draft"}
                 <br />
-                <span className="faint">{titleCase(item.category)}</span>
+                <span className={`cat cat-${item.category}`}>{titleCase(item.category)}</span>
               </div>
               <div>
                 <div className="row-title">
-                  {item.pinned ? <span style={{ color: "var(--accent)" }}>Pinned · </span> : null}
+                  {item.pinned ? <span className="pin">Pinned · </span> : null}
                   {item.title}
                 </div>
                 {item.summary ? <div className="row-sub">{item.summary}</div> : null}

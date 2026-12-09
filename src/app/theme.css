@@ -32,6 +32,27 @@
   --accent-soft: rgba(66, 108, 203, 0.13);
   --accent-line: rgba(66, 108, 203, 0.4);
 
+  --evt: #c9a06a;
+  --evt-strong: #e8d3b4;
+  --evt-soft: rgba(201, 160, 106, 0.1);
+  --evt-line: rgba(201, 160, 106, 0.3);
+  --cmp: #a3abc4;
+  --cmp-strong: #dde2ee;
+  --cmp-soft: rgba(163, 171, 196, 0.1);
+  --cmp-line: rgba(163, 171, 196, 0.3);
+  --hack: #8fae94;
+  --hack-strong: #d3e2d6;
+  --hack-soft: rgba(143, 174, 148, 0.1);
+  --hack-line: rgba(143, 174, 148, 0.3);
+  --wrk: #82a3b4;
+  --wrk-strong: #d6e4ea;
+  --wrk-soft: rgba(130, 163, 180, 0.1);
+  --wrk-line: rgba(130, 163, 180, 0.3);
+  --dsp: #a3abc4;
+  --dsp-strong: #dde2ee;
+  --dsp-soft: rgba(163, 171, 196, 0.1);
+  --dsp-line: rgba(163, 171, 196, 0.3);
+
   --good: #8fb08a;
   --warn: #d2a967;
   --danger: #d0857a;
