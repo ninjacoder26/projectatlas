@@ -17,10 +17,11 @@ import {
   leaveHackathonTeamAction,
   registerForHackathonAction,
 } from "@/lib/actions/hackathons";
-import { formatDateTime, titleCase } from "@/lib/format";
+import { formatDateTime, titleCase, truncate } from "@/lib/format";
 import { Markdown } from "@/lib/markdown";
 import { SubmitButton } from "@/components/submit-button";
 import { DefinitionList, Notice, StatusText } from "@/components/ui";
+import { BackLink } from "@/components/back-link";
 
 export async function generateMetadata({
   params,
@@ -60,10 +61,8 @@ export default async function HackathonPage({
 
   return (
     <div className="shell page page-hackathons">
-      <Link href="/compete#hackathons" className="meta" style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)" }}>
-        ← Hackathons
-      </Link>
-      <div className="page-head" style={{ marginTop: 20 }}>
+      <BackLink href="/compete#hackathons" label="Compete" />
+      <div className="page-head" style={{ marginTop: 12 }}>
         <div>
           <div className="eyebrow">{hackathon.theme ?? "Build sprint"}</div>
           <h1 style={{ marginTop: 12 }}>{hackathon.title}</h1>
@@ -199,7 +198,9 @@ export default async function HackathonPage({
                           <span className="faint"> · Finalist</span>
                         ) : null}
                       </div>
-                      <div className="row-sub" style={{ marginTop: 2 }}>{item.summary}</div>
+                      <div className="row-sub" style={{ marginTop: 2 }}>
+                        {truncate(item.summary, 220)}
+                      </div>
                       <div className="chips" style={{ marginTop: 8 }}>
                         {item.team_name ? <span className="chip">{item.team_name}</span> : null}
                         {item.repo_url ? (
@@ -226,7 +227,7 @@ export default async function HackathonPage({
           ) : null}
         </div>
 
-        <aside style={{ position: "sticky", top: "90px" }}>
+        <aside className="detail-aside">
           <div className="panel">
             <div className="panel-head">
               <h3>Your participation</h3>

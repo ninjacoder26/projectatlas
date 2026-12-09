@@ -8,6 +8,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "pg";
 
+import { deriveDirectUrl } from "../lib/env";
+
 const MIGRATION_DIR = join(process.cwd(), "db", "migrations");
 
 // Keep the migration runner self-contained: no dotenv dependency.
@@ -25,20 +27,17 @@ for (const file of [".env.local", ".env"]) {
 const LOCK_KEY = 812_734_001;
 
 function pickDatabaseUrl(): string {
-  return (
-    process.env.SUPABASE_DB_DIRECT_URL ||
-    process.env.SUPABASE_DB_URL ||
-    process.env.DATABASE_URL ||
-    ""
-  ).trim();
+  const explicit = (process.env.SUPABASE_DB_DIRECT_URL || "").trim();
+  if (explicit) return explicit;
+  const fallback = (process.env.SUPABASE_DB_URL || process.env.DATABASE_URL || "").trim();
+  // A Supabase pooler URL contains the project ref, so the direct connection
+  // used for DDL is rebuilt from it instead of being configured twice.
+  return deriveDirectUrl(fallback) || fallback;
 }
 
 /** Supabase needs TLS; a local server usually does not. */
 function needsSsl(url: string): boolean {
-  const explicit = (process.env.DATABASE_SSL ?? "").toLowerCase();
-  if (["require", "true", "1", "verify-full"].includes(explicit)) return true;
-  if (["disable", "false", "0", "allow", "prefer"].includes(explicit)) return false;
-  return /[?&]sslmode=require/.test(url) || /supabase\.(co|com)/.test(url);
+  return /[?&]sslmode=(require|verify-full)/.test(url) || /supabase\.(co|com)/.test(url);
 }
 
 function describe(url: string): string {
@@ -54,7 +53,7 @@ async function main() {
   const databaseUrl = pickDatabaseUrl();
   if (!databaseUrl) {
     throw new Error(
-      "No database is configured. Set SUPABASE_DB_URL (pooler) and SUPABASE_DB_DIRECT_URL (direct, used for migrations) in .env.local.",
+      "No database is configured. Set SUPABASE_DB_URL to the Supabase pooler connection string in .env.local.",
     );
   }
   if (/pooler\.supabase\.com/.test(databaseUrl)) {
@@ -82,6 +81,47 @@ async function main() {
         (row) => row.name,
       ),
     );
+
+    // Adopt an already-created initial schema when its migration-history
+    // table is missing. Do not rerun 0001 over existing tables.
+    const initialMigration = "0001_init.sql";
+    if (!applied.has(initialMigration)) {
+      const baselineTables = [
+        "members", "sessions", "roles", "member_roles", "discord_role_mappings",
+        "platform_settings", "announcements", "events", "event_registrations",
+        "tournaments", "teams", "team_members", "tournament_entries", "matches",
+        "hackathons", "hackathon_submissions", "submission_scores", "projects",
+        "project_contributors", "resources", "notifications",
+        "notification_preferences", "reports", "audit_log",
+        "iris_deliveries", "iris_events",
+      ];
+      const existing = await client.query<{ table_name: string }>(
+        `select table_name
+           from information_schema.tables
+          where table_schema = current_schema()
+            and table_type = 'BASE TABLE'
+            and table_name = any($1::text[])`,
+        [baselineTables],
+      );
+      const existingNames = new Set(existing.rows.map((row) => row.table_name));
+      const missing = baselineTables.filter((name) => !existingNames.has(name));
+
+      if (existingNames.size > 0 && missing.length === 0) {
+        await client.query(
+          "insert into schema_migrations (name) values ($1) on conflict (name) do nothing",
+          [initialMigration],
+        );
+        applied.add(initialMigration);
+        console.log("detected existing AtlasHub schema; recorded 0001_init.sql as applied");
+      } else if (existingNames.size > 0) {
+        throw new Error(
+          `Database contains a partial AtlasHub schema (found ${existingNames.size}/${baselineTables.length} initial tables). ` +
+          `Refusing to rerun 0001_init.sql or modify existing data. Missing tables: ${missing.join(", ")}. ` +
+          "Inspect the database schema and back it up before repairing it.",
+        );
+      }
+    }
+
     const files = readdirSync(MIGRATION_DIR)
       .filter((file) => file.endsWith(".sql"))
       .sort();

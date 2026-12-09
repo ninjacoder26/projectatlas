@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireStaffPage } from "@/lib/auth/viewer";
 import { can, type Permission } from "@/lib/permissions";
 import { AdminNav, type AdminLink } from "@/components/admin/admin-nav";
@@ -26,13 +27,30 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="shell admin-shell">
       <aside>
         <AdminNav items={items} />
-        <p className="hint" style={{ marginTop: 18 }}>
+        <p className="hint" style={{ marginTop: 16 }}>
           Signed in as
           <br />
-          <span style={{ color: "var(--text)" }}>{viewer.member.global_name || viewer.member.username}</span>
+          <span style={{ color: "var(--text)" }}>
+            {viewer.member.global_name || viewer.member.username}
+          </span>
         </p>
       </aside>
-      <div style={{ minWidth: 0 }}>{children}</div>
+      <div className="admin-main">
+        <div className="admin-crumb">
+          <span>
+            <Link href="/admin">Atlas One</Link>
+            <span className="sep" aria-hidden="true">
+              /
+            </span>
+            Control
+          </span>
+          <span className="cluster" style={{ gap: 14 }}>
+            <Link href="/">View site</Link>
+            <Link href="/account">Account</Link>
+          </span>
+        </div>
+        {children}
+      </div>
     </div>
   );
 }

@@ -1,7 +1,9 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { requirePermissionPage } from "@/lib/auth/viewer";
 import { listAudit } from "@/lib/audit";
 import { formatDateTime } from "@/lib/format";
+import { EmptyState } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Audit log · Admin" };
 
@@ -28,7 +30,9 @@ export default async function AdminAuditPage({
       </div>
 
       {entries.length === 0 ? (
-        <p className="hint">Nothing recorded yet.</p>
+        <EmptyState title="No activity recorded yet">
+          Role changes, publishing and match results appear here as staff use the panel.
+        </EmptyState>
       ) : (
         <div className="table-wrap">
           <table className="table">
@@ -60,14 +64,14 @@ export default async function AdminAuditPage({
 
       <div className="cluster" style={{ marginTop: 20, justifyContent: "flex-end" }}>
         {offset > 0 ? (
-          <a className="btn btn-sm" href={`/admin/audit?offset=${Math.max(0, offset - 60)}`}>
+          <Link className="btn btn-sm" href={`/admin/audit?offset=${Math.max(0, offset - 60)}`}>
             ← Newer
-          </a>
+          </Link>
         ) : null}
         {entries.length === 60 ? (
-          <a className="btn btn-sm" href={`/admin/audit?offset=${offset + 60}`}>
+          <Link className="btn btn-sm" href={`/admin/audit?offset=${offset + 60}`}>
             Older →
-          </a>
+          </Link>
         ) : null}
       </div>
     </div>

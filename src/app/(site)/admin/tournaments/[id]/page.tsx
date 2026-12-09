@@ -14,6 +14,7 @@ import { withdrawTournamentEntryAdminAction } from "@/lib/actions/participation"
 import { BracketBoard } from "@/components/bracket";
 import { SubmitButton } from "@/components/submit-button";
 import { Notice } from "@/components/ui";
+import { BackLink } from "@/components/back-link";
 import { datetimeLocal, formatDateTime, titleCase } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Tournament · Admin" };
@@ -38,7 +39,8 @@ export default async function AdminTournamentPage({
 
   return (
     <div>
-      <div className="admin-head">
+      <BackLink href="/admin/tournaments" label="Tournaments" />
+      <div className="admin-head" style={{ marginTop: 10 }}>
         <div>
           <h1>{tournament.title}</h1>
           <p>

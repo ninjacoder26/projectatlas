@@ -9,18 +9,17 @@ environment and the two talk over HTTP.
 
 ## 1. Database (Supabase)
 
-Create a Supabase project, then copy two connection strings from **Project Settings →
-Database → Connection string**:
+Create a Supabase project, then copy the **transaction pooler** string, port `6543`, from
+**Project Settings → Database → Connection string** into `SUPABASE_DB_URL`. This is what
+the app uses at runtime, and the pool stays at three clients to suit it.
 
-- **Transaction pooler**, port `6543`, into `SUPABASE_DB_URL`. This is what the app uses at
-  runtime; it survives serverless connection churn. Keep `DATABASE_POOL_MAX` at 1–3.
-- **Direct connection**, port `5432`, into `SUPABASE_DB_DIRECT_URL`. Only the migration
-  script uses it, because DDL plus the advisory lock need a session rather than a
-  transaction pooler. If you only have the pooler string, the migration runner warns and
-  still tries.
+Migrations need a direct session (port `5432`), because DDL plus the advisory lock do not
+belong on a transaction pooler. The migration script rebuilds that URL from the pooler
+string. Set `SUPABASE_DB_DIRECT_URL` only when your project does not use the standard
+`postgres.<ref>@...pooler.supabase.com` form.
 
 Supabase requires TLS; the app enables it automatically for `*.supabase.co` /
-`*.supabase.com` hosts (`DATABASE_SSL=require` is also honoured). Apply the schema once
+`*.supabase.com` hosts, or when the URL says `sslmode=require`. Apply the schema once
 from your machine:
 
 ```bash
@@ -45,23 +44,27 @@ Copy `.env.example` and fill it in. Required for a working site:
 | Variable | Notes |
 | --- | --- |
 | `SUPABASE_DB_URL` | Supabase transaction pooler URL, port 6543 |
-| `SUPABASE_DB_DIRECT_URL` | Supabase direct URL, port 5432, migrations only |
-| `DATABASE_SSL` | `require`; automatic for Supabase hosts |
 | `ATLASHUB_PUBLIC_URL` | Exact production origin, e.g. `https://atlas.example` |
 | `SESSION_SECRET` | `openssl rand -hex 32`; rotating it signs everyone out |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | OAuth2 app credentials |
-| `DISCORD_REDIRECT_URI` | `https://atlas.example/auth/callback` |
 | `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` | Server-side membership and role checks |
 | `OWNER_DISCORD_IDS` | Comma-separated Discord IDs for break-glass owners |
+
+Everything else has a fixed or derived value: the Discord callback is
+`<ATLASHUB_PUBLIC_URL>/auth/callback`, the direct database URL is rebuilt from the pooler
+URL, TLS follows the host, and the pool size and bridge timeout are constants.
 
 Optional:
 
 | Variable | Notes |
 | --- | --- |
-| `IRIS_BRIDGE_URL`, `IRIS_INTEGRATION_TOKEN` | Enables Discord posts and the live Iris panel |
-| `IRIS_TIMEOUT_MS` | Default 8000 |
+| `IRIS_INTEGRATION_TOKEN` | Enables Discord posts and the live Iris panel |
+| `IRIS_BRIDGE_URL` | Only when the bridge is not on `127.0.0.1:8766` |
+| `SUPABASE_DB_DIRECT_URL` | Only when the direct URL cannot be derived |
 | `CRON_SECRET` | Bearer secret for `/api/cron/dispatch` |
-| `ATLASHUB_DEV_AUTH` | Must stay `0` in production |
+
+`ATLASHUB_DEV_AUTH` is local only. It is ignored in production and is not part of the
+production template.
 
 Never commit real values. On Vercel, set them in Project → Settings → Environment
 Variables; changing one requires a redeploy to take effect.

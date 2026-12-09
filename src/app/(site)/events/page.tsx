@@ -13,8 +13,8 @@ export default async function EventsPage() {
       <PageHeader
         icon="calendar"
         eyebrow="Events"
-        title="Show up and play."
-        description="Game nights, workshops and meetups. Sign-ups and capacity are handled here; the chat stays in Discord."
+        title="What's coming up."
+        description="Game nights, workshops and meetups. Registration and capacity are handled here. Conversation stays in Discord."
         actions={<Link className="btn" href="/compete">Compete</Link>}
       />
       {events.length === 0 ? (

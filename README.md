@@ -66,13 +66,12 @@ removed, so Atlas content is published to Discord and answers stay in Discord.
 Requirements: Bun (or Node 20+ with a package manager of your choice) and a Supabase
 project.
 
-1. In Supabase open **Project Settings → Database → Connection string** and copy both:
-   - **Transaction pooler** (`...pooler.supabase.com:6543`) → `SUPABASE_DB_URL`
-   - **Direct connection** (`db.<ref>.supabase.co:5432`) → `SUPABASE_DB_DIRECT_URL`,
-     used by migrations only (schema changes and the migration advisory lock need a real
-     session, not a transaction pooler)
-2. Copy `.env.example` to `.env.local` and fill in those two URLs plus
-   `ATLASHUB_PUBLIC_URL`, `SESSION_SECRET` and, for local sign-in, `ATLASHUB_DEV_AUTH=1`.
+1. In Supabase open **Project Settings → Database → Connection string** and copy the
+   **transaction pooler** (`...pooler.supabase.com:6543`) into `SUPABASE_DB_URL`. The
+   direct URL that migrations need is derived from it automatically.
+2. Copy `.env.example` to `.env.local` and fill in `SUPABASE_DB_URL`,
+   `ATLASHUB_PUBLIC_URL`, `SESSION_SECRET` and, for local sign-in,
+   `ATLASHUB_DEV_AUTH=1`.
 
 ```bash
 cd AtlasHub
@@ -82,10 +81,11 @@ bun run db:migrate           # applies db/migrations/*.sql in order
 bun run dev                  # http://localhost:3000
 ```
 
-TLS is on automatically for Supabase hosts (`DATABASE_SSL=require` also works), and
-`DATABASE_POOL_MAX=3` keeps the app inside the pooler's client limit. A non-Supabase
-Postgres still works by setting `DATABASE_URL` instead; it is only read when
-`SUPABASE_DB_URL` is empty.
+TLS is on automatically for Supabase hosts, and the pool is fixed at three clients to
+stay inside the pooler's limit. A non-Supabase Postgres still works by setting
+`DATABASE_URL` instead; it is only read when `SUPABASE_DB_URL` is empty. If the pooler
+URL cannot be parsed (a self-hosted pooler, for example), set
+`SUPABASE_DB_DIRECT_URL` for migrations; it is optional everywhere else.
 
 ### Signing in locally
 

@@ -55,7 +55,7 @@ export default async function AdminTournamentsPage({
                       {tournament.bracket_generated_at ? " · bracket ready" : ""}
                     </span>
                   </span>
-                  <Link className="status" href={`/admin/tournaments/${tournament.id}`}>
+                  <Link className="row-action" href={`/admin/tournaments/${tournament.id}`}>
                     Manage
                   </Link>
                 </div>

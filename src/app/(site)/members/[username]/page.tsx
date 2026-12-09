@@ -7,7 +7,8 @@ import { query } from "@/lib/db";
 import { getViewer } from "@/lib/auth/viewer";
 import { displayName, formatFullDate, safeUrl, titleCase, truncate } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
-import { Avatar, EmptyState } from "@/components/ui";
+import { Avatar, EmptyState, StatLine } from "@/components/ui";
+import { BackLink } from "@/components/back-link";
 
 export async function generateMetadata({
   params,
@@ -57,7 +58,8 @@ export default async function MemberPage({
   return (
     <div className="shell page page-profile">
       <div className="narrow" style={{ margin: "0 auto" }}>
-        <div className="profile-head">
+        <BackLink href="/" label="Atlas One" />
+        <div className="profile-head" style={{ marginTop: 14 }}>
           <div className="profile-avatar">
             <Avatar
               discordId={member.discord_id}
@@ -70,7 +72,6 @@ export default async function MemberPage({
             <h1>{displayName(member)}</h1>
             <div className="profile-meta">
               <span>@{member.username}</span>
-              {member.show_discord && member.global_name ? <span>Discord</span> : null}
               <span>{member.membership_state === "member" ? "Atlas member" : "Guest"}</span>
               <span>Joined {formatFullDate(member.created_at)}</span>
             </div>
@@ -95,17 +96,44 @@ export default async function MemberPage({
           </p>
         ) : null}
 
-        <div className="chips" style={{ marginTop: 22 }}>
-          {member.skills.map((skill) => (
-            <span className="chip" key={`skill-${skill}`}>
-              {skill}
-            </span>
-          ))}
-          {member.interests.map((interest) => (
-            <span className="chip" key={`interest-${interest}`}>
-              {interest}
-            </span>
-          ))}
+        {member.skills.length > 0 || member.interests.length > 0 ? (
+          <div className="profile-tags">
+            {member.skills.length > 0 ? (
+              <div>
+                <span className="label">Skills</span>
+                <div className="chips">
+                  {member.skills.map((skill) => (
+                    <span className="chip" key={`skill-${skill}`}>
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {member.interests.length > 0 ? (
+              <div>
+                <span className="label">Interests</span>
+                <div className="chips">
+                  {member.interests.map((interest) => (
+                    <span className="chip" key={`interest-${interest}`}>
+                      {interest}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="section" style={{ marginTop: 26 }}>
+          <StatLine
+            items={[
+              { label: "Projects", value: projects.length },
+              { label: "Tournaments", value: tournaments.length },
+              { label: "Hackathons", value: hackathons.length },
+              { label: "Events", value: Number(events[0]?.count ?? 0) },
+            ]}
+          />
         </div>
 
         <div className="cluster" style={{ marginTop: 20 }}>

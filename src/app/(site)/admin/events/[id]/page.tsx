@@ -11,6 +11,7 @@ import { setEventStatusAction, updateEventAction } from "@/lib/actions/admin/pro
 import { setEventRegistrationStatusAction } from "@/lib/actions/participation";
 import { SubmitButton } from "@/components/submit-button";
 import { Notice } from "@/components/ui";
+import { BackLink } from "@/components/back-link";
 import { datetimeLocal, formatDateTime, titleCase } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Event · Admin" };
@@ -40,7 +41,8 @@ export default async function AdminEventPage({
 
   return (
     <div>
-      <div className="admin-head">
+      <BackLink href="/admin/events" label="Events" />
+      <div className="admin-head" style={{ marginTop: 10 }}>
         <div>
           <h1>{event.title}</h1>
           <p>

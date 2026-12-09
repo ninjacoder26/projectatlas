@@ -9,6 +9,7 @@ import { formatFullDate, safeUrl, titleCase } from "@/lib/format";
 import { Markdown } from "@/lib/markdown";
 import { SubmitButton } from "@/components/submit-button";
 import { Avatar, Notice, StatusText } from "@/components/ui";
+import { BackLink } from "@/components/back-link";
 
 export async function generateMetadata({
   params,
@@ -43,19 +44,16 @@ export default async function ProjectPage({
   return (
     <div className="shell page page-workshop">
       <div className="narrow" style={{ margin: "0 auto" }}>
-        <Link href="/workshop" className="meta" style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)" }}>
-          ← Workshop
-        </Link>
-        <div className="eyebrow" style={{ marginTop: 26 }}>
-          {titleCase(project.category)} · {titleCase(project.dev_status.replace(/_/g, " "))}
-          {project.featured ? " · Featured" : ""}
-        </div>
-        <h1 style={{ marginTop: 12 }}>{project.title}</h1>
-        <p className="dim" style={{ marginTop: 12, fontSize: "1.0625rem", maxWidth: "56ch" }}>
-          {project.tagline}
-        </p>
+        <BackLink href="/workshop" label="Workshop" />
+        <header className="detail-head">
+          <div className="eyebrow">
+            {titleCase(project.category)} · {titleCase(project.dev_status.replace(/_/g, " "))}
+            {project.featured ? " · Featured" : ""}
+          </div>
+          <h1 className="detail-title">{project.title}</h1>
+          <p className="detail-lede">{project.tagline}</p>
 
-        <div className="cluster" style={{ marginTop: 22 }}>
+          <div className="detail-meta">
           <div className="person">
             <Avatar
               discordId={project.creator_discord_id}
@@ -69,13 +67,11 @@ export default async function ProjectPage({
           <span className="meta">
             {project.approved_at ? `Published ${formatFullDate(project.approved_at)}` : "Not published yet"}
           </span>
-          {project.status !== "approved" ? (
-            <>
-              <span className="faint">·</span>
+            {project.status !== "approved" ? (
               <StatusText>{titleCase(project.status)}</StatusText>
-            </>
-          ) : null}
-        </div>
+            ) : null}
+          </div>
+        </header>
 
         <Notice notice={messages.notice} error={messages.error} />
 
@@ -114,16 +110,7 @@ export default async function ProjectPage({
 
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={image}
-            alt={`${project.title} preview`}
-            style={{
-              marginTop: 30,
-              border: "1px solid var(--line)",
-              borderRadius: 3,
-              width: "100%",
-            }}
-          />
+          <img className="project-image" src={image} alt={`${project.title} preview`} />
         ) : null}
 
         <div style={{ marginTop: 32 }}>

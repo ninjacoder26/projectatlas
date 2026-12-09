@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
 !.env.local
 
 # Dependencies
@@ -23,3 +24,4 @@ npm-debug.log*
 # Editors
 .vscode/
 .idea/
+.env.production.example

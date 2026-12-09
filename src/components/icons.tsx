@@ -18,6 +18,7 @@ export type IconName =
   | "clock"
   | "plus"
   | "arrow-right"
+  | "arrow-left"
   | "arrow-up-right";
 
 const PATHS: Record<IconName, ReactNode> = {
@@ -119,6 +120,11 @@ const PATHS: Record<IconName, ReactNode> = {
   "arrow-right": (
     <>
       <path d="M5 12h14M13 6l6 6-6 6" />
+    </>
+  ),
+  "arrow-left": (
+    <>
+      <path d="M19 12H5M11 18l-6-6 6-6" />
     </>
   ),
   "arrow-up-right": (

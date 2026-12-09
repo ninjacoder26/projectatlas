@@ -50,6 +50,8 @@ export type IrisDeliveryRow = {
 };
 
 const MAX_ATTEMPTS = 4;
+/** The bridge answers health checks in milliseconds; 8s is already generous. */
+const BRIDGE_TIMEOUT_MS = 8_000;
 
 function channelFor(kind: DeliveryKind, settings: Settings): string | null {
   switch (kind) {
@@ -158,7 +160,7 @@ async function postDelivery(row: IrisDeliveryRow): Promise<{
         payload: row.payload,
       }),
       cache: "no-store",
-      signal: AbortSignal.timeout(env.irisTimeoutMs),
+      signal: AbortSignal.timeout(BRIDGE_TIMEOUT_MS),
     });
     const body = (await response.json().catch(() => null)) as
       | { ok?: boolean; messageId?: string; channelId?: string; error?: string }
@@ -262,7 +264,7 @@ export async function irisHealth(): Promise<{ reachable: boolean; detail: string
     const response = await fetch(`${env.irisBridgeUrl}/health`, {
       headers: { authorization: `Bearer ${env.irisToken}` },
       cache: "no-store",
-      signal: AbortSignal.timeout(env.irisTimeoutMs),
+      signal: AbortSignal.timeout(BRIDGE_TIMEOUT_MS),
     });
     if (!response.ok) return { reachable: false, detail: `Bridge responded with ${response.status}.` };
     const body = (await response.json()) as { ok?: boolean; guilds?: number };
@@ -302,7 +304,7 @@ export async function askIris(input: {
         history: input.history.slice(-8),
       }),
       cache: "no-store",
-      signal: AbortSignal.timeout(env.irisTimeoutMs),
+      signal: AbortSignal.timeout(BRIDGE_TIMEOUT_MS),
     });
     const body = (await response.json().catch(() => null)) as
       | { ok?: boolean; answer?: string; model?: string; error?: string }

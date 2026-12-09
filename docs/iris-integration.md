@@ -42,8 +42,7 @@ No existing command, cog, event handler, schema or data file was altered.
 | Variable | Where | Meaning |
 | --- | --- | --- |
 | `IRIS_INTEGRATION_TOKEN` | Atlas One | Shared secret accepted from Iris |
-| `IRIS_BRIDGE_URL` | Atlas One | Base URL of the bot bridge (`http://127.0.0.1:8766` when co-located) |
-| `IRIS_TIMEOUT_MS` | Atlas One | Bridge call timeout (default 8000) |
+| `IRIS_BRIDGE_URL` | Atlas One | Optional; defaults to `http://127.0.0.1:8766` when co-located |
 | `ATLASHUB_INTEGRATION_TOKEN` | Iris | Same secret, sent by the bot |
 | `ATLASHUB_BASE_URL` | Iris | Public (or private) base URL of Atlas One |
 | `ATLAS_GUILD_ID` | Iris | Guild used by `/atlas` commands (defaults to the first guild) |
@@ -158,12 +157,12 @@ Structural, not conventional:
 | Atlas One offline for Iris | `/atlas` replies "Atlas One is not reachable"; Discord `/ask` falls back to its previous prompt; no bot feature breaks |
 | Bad or missing token | `401` on both directions; body never processed |
 | Cross-origin browser call to `/api/iris/ask` | `403` |
-| Slow bridge | Timeout (`IRIS_TIMEOUT_MS`), row left pending |
+| Slow bridge | Timeout after 8 seconds, row left pending |
 
 ## Running it locally
 
-1. Start Atlas One: `bun run dev` with `IRIS_BRIDGE_URL=http://127.0.0.1:8766` and
-   `IRIS_INTEGRATION_TOKEN=<secret>` in `.env.local`.
+1. Start Atlas One: `bun run dev` with `IRIS_INTEGRATION_TOKEN=<secret>` in `.env.local`.
+   The bridge URL defaults to `http://127.0.0.1:8766`.
 2. In `IrisBot/.env` add `ATLASHUB_BASE_URL`, `ATLASHUB_INTEGRATION_TOKEN=<same secret>`,
    `ATLAS_GUILD_ID`, then run `python main.py`. The log shows
    `[atlas] bridge listening on http://127.0.0.1:8766`.

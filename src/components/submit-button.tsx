@@ -24,10 +24,12 @@ export function SubmitButton({
       className={className}
       type="submit"
       disabled={pending}
+      aria-busy={pending || undefined}
       name={name}
       value={value}
       formAction={formAction}
     >
+      {pending ? <span className="spinner" aria-hidden="true" /> : null}
       {pending ? pendingLabel : children}
     </button>
   );

@@ -51,7 +51,7 @@ export default async function AdminHackathonsPage({
                       {hackathon.theme ?? "no theme"}
                     </span>
                   </span>
-                  <Link className="status" href={`/admin/hackathons/${hackathon.id}`}>
+                  <Link className="row-action" href={`/admin/hackathons/${hackathon.id}`}>
                     Manage
                   </Link>
                 </div>

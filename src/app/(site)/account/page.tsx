@@ -11,15 +11,11 @@ import {
 } from "@/lib/notifications";
 import { memberProjectsForReview, projectsForMember } from "@/lib/projects";
 import { getMemberRolesLabel } from "@/lib/account";
-import {
-  readAllNotifications,
-  readNotification,
-  updateNotifications,
-  updateProfile,
-} from "@/lib/actions/account";
+import { updateNotifications, updateProfile } from "@/lib/actions/account";
 import { signOut } from "@/lib/actions/auth";
 import { displayName, formatDate, formatDateTime, titleCase } from "@/lib/format";
 import { SubmitButton } from "@/components/submit-button";
+import { NotificationSection } from "@/components/notification-list";
 import { Avatar, Notice, PageHeader, StatusText } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Your account" };
@@ -56,6 +52,16 @@ export default async function AccountPage({
       ),
       getMemberRolesLabel(member.discord_id),
     ]);
+
+  const notificationItems = notifications.map((notification) => ({
+    id: notification.id,
+    title: notification.title,
+    body: notification.body,
+    href: notification.href,
+    read: Boolean(notification.read_at),
+    kindLabel: NOTIFICATION_KIND_LABELS[notification.kind],
+    dateLabel: formatDate(notification.created_at),
+  }));
 
   return (
     <div className="shell page page-account">
@@ -232,7 +238,7 @@ export default async function AccountPage({
                     <Link href={`/workshop/${project.slug}`}>
                       {project.title} <span className="faint">· {titleCase(project.status)}</span>
                     </Link>
-                    <Link className="status" href={`/workshop/${project.slug}/edit`}>
+                    <Link className="row-action" href={`/workshop/${project.slug}/edit`}>
                       Edit
                     </Link>
                   </div>
@@ -243,53 +249,7 @@ export default async function AccountPage({
         </div>
 
         <aside className="stack stack-lg">
-          <section>
-            <div className="section-head">
-              <h2>Notifications</h2>
-              <form action={readAllNotifications}>
-                <SubmitButton className="btn btn-sm btn-quiet" pendingLabel="…">
-                  Mark all read
-                </SubmitButton>
-              </form>
-            </div>
-            {notifications.length === 0 ? (
-              <p className="hint">Nothing yet. Registrations, results and announcements appear here.</p>
-            ) : (
-              <div className="rows" style={{ borderTop: 0 }}>
-                {notifications.map((notification) => (
-                  <div
-                    className="row-plain"
-                    key={notification.id}
-                    style={{ alignItems: "flex-start", padding: "12px 0" }}
-                  >
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ color: notification.read_at ? "var(--text-muted)" : "var(--text)" }}>
-                        {notification.href ? (
-                          <Link href={notification.href}>{notification.title}</Link>
-                        ) : (
-                          notification.title
-                        )}
-                      </div>
-                      {notification.body ? (
-                        <div className="row-sub" style={{ marginTop: 2 }}>{notification.body}</div>
-                      ) : null}
-                      <div className="hint" style={{ marginTop: 4 }}>
-                        {NOTIFICATION_KIND_LABELS[notification.kind]} · {formatDate(notification.created_at)}
-                      </div>
-                    </div>
-                    {!notification.read_at ? (
-                      <form action={readNotification}>
-                        <input type="hidden" name="id" value={notification.id} />
-                        <SubmitButton className="btn btn-sm btn-quiet" pendingLabel="…">
-                          Read
-                        </SubmitButton>
-                      </form>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+          <NotificationSection items={notificationItems} />
 
           <section>
             <div className="section-head">

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getHackathonBySlug, myHackathonTeam, mySubmission } from "@/lib/hackathons";
@@ -7,6 +6,7 @@ import { requireMemberPage } from "@/lib/auth/viewer";
 import { saveSubmissionAction } from "@/lib/actions/hackathons";
 import { PageHeader } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { BackLink } from "@/components/back-link";
 
 export const metadata: Metadata = { title: "Submit to hackathon" };
 
@@ -28,13 +28,13 @@ export default async function SubmitPage({ params }: { params: Promise<{ slug: s
   return (
     <div className="shell page page-hackathons">
       <div className="narrow" style={{ margin: "0 auto" }}>
-        <Link href={`/hackathons/${hackathon.slug}`} className="meta" style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)" }}>
-          ← {hackathon.title}
-        </Link>
-        <PageHeader
-          title={submission ? "Edit submission" : "Submit your project"}
-          description={`Submitting as ${team.name}. Title, short explanation, link — that's what judges read.`}
-        />
+        <BackLink href={`/hackathons/${hackathon.slug}`} label={hackathon.title} />
+        <div style={{ marginTop: 16 }}>
+          <PageHeader
+            title={submission ? "Edit submission" : "Submit your project"}
+            description={`Submitting as ${team.name}. Title, short explanation and links are what judges read.`}
+          />
+        </div>
         {closed && hackathon.status !== "completed" && hackathon.status !== "judging" ? (
           <p className="notice notice-error">The submission deadline has passed.</p>
         ) : null}

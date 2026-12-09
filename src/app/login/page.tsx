@@ -22,15 +22,15 @@ const ERRORS: Record<string, string> = {
 const POINTS: Array<{ title: string; text: string }> = [
   {
     title: "Events",
-    text: "Sign up once. Spot, waitlist and check-in handled.",
+    text: "Register, join a waitlist and check in.",
   },
   {
     title: "Competitions",
-    text: "Enter solo or with a team, follow the bracket.",
+    text: "Enter solo or with a team, then follow the bracket.",
   },
   {
     title: "Workshop",
-    text: "Publish what you're building.",
+    text: "Publish what you are building.",
   },
 ];
 
@@ -59,11 +59,11 @@ export default async function LoginPage({
 
         <div>
           <h1 className="auth-title">
-            Your Discord, <em>your key</em>.
+            One account for <em>all of Atlas</em>.
           </h1>
           <p className="auth-lede">
-            One account for events, tournaments, hackathons and the workshop. No extra
-            passwords.
+            Events, tournaments, hackathons and the workshop use the same Discord identity. No
+            extra password.
           </p>
           <div className="auth-list" style={{ marginTop: 28 }}>
             {POINTS.map((point) => (

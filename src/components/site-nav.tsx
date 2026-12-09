@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -13,6 +14,15 @@ function isActive(pathname: string, href: string): boolean {
 
 type Indicator = { x: number; width: number };
 type Mode = "active" | "hover";
+
+/**
+ * Lives inside the Link so it can read that link's navigation state. The
+ * route still streams as usual; this only acknowledges the click at once.
+ */
+function PendingMark() {
+  const { pending } = useLinkStatus();
+  return <span className="link-pending" data-on={pending ? "true" : "false"} aria-hidden="true" />;
+}
 
 export function SiteNav({ links }: { links: NavLink[] }) {
   const pathname = usePathname();
@@ -91,6 +101,7 @@ export function SiteNav({ links }: { links: NavLink[] }) {
           }}
         >
           {link.label}
+          <PendingMark />
         </Link>
       ))}
     </nav>
@@ -160,6 +171,7 @@ export function MobileMenu({ links, signedIn }: { links: NavLink[]; signedIn: bo
         ref={panelRef}
         className="mobile-nav"
         data-open={open ? "true" : "false"}
+        aria-hidden={open ? undefined : "true"}
       >
         {/* Inline height: the sticky header sets a fixed height on .shell descendants. */}
         <div className="shell" style={{ height: "auto" }}>

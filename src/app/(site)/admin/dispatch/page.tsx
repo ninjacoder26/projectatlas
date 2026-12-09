@@ -53,7 +53,7 @@ export default async function AdminDispatchPage({
                       {announcement.source === "iris" ? " · from Discord" : ""}
                     </span>
                   </span>
-                  <Link className="status" href={`/admin/dispatch/${announcement.id}`}>
+                  <Link className="row-action" href={`/admin/dispatch/${announcement.id}`}>
                     Edit
                   </Link>
                 </div>

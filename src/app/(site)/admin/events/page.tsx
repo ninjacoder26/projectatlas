@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { requirePermissionPage } from "@/lib/auth/viewer";
 import { EVENT_KINDS, listEvents } from "@/lib/events";
-import { createEventAction } from "@/lib/actions/admin/program";
+import { createEventAction, setEventStatusAction } from "@/lib/actions/admin/program";
 import { SubmitButton } from "@/components/submit-button";
 import { Notice } from "@/components/ui";
-import { datetimeLocal, formatDateTime, titleCase } from "@/lib/format";
+import { formatDateTime, titleCase } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Events · Admin" };
 
@@ -47,14 +47,26 @@ export default async function AdminEventsPage({
                     <Link href={`/admin/events/${event.id}`}>{event.title}</Link>
                     <br />
                     <span className="hint">
-                      {formatDateTime(event.starts_at)} UTC · {titleCase(event.status.replace(/_/g, " "))} ·{" "}
+                      {formatDateTime(event.starts_at)} UTC · {titleCase(event.status.replace(/_/g, " "))}
+                      {event.status === "draft" ? " · hidden from the public" : ""} ·{" "}
                       {event.registered_count ?? 0}
                       {event.capacity ? `/${event.capacity}` : ""} registered
                     </span>
                   </span>
-                  <Link className="status" href={`/admin/events/${event.id}`}>
-                    Manage
-                  </Link>
+                  <span className="cluster" style={{ gap: 10, justifyContent: "flex-end" }}>
+                    {event.status === "draft" ? (
+                      <form action={setEventStatusAction} className="inline-form">
+                        <input type="hidden" name="id" value={event.id} />
+                        <input type="hidden" name="status" value="published" />
+                        <SubmitButton className="btn btn-sm" pendingLabel="Publishing…">
+                          Publish
+                        </SubmitButton>
+                      </form>
+                    ) : null}
+                    <Link className="row-action" href={`/admin/events/${event.id}`}>
+                      Manage
+                    </Link>
+                  </span>
                 </div>
               ))}
             </div>
@@ -92,8 +104,8 @@ export default async function AdminEventsPage({
               <label className="field">
                 <span>Status</span>
                 <select className="select" name="status" defaultValue="draft">
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
+                  <option value="draft">Draft — hidden from the public</option>
+                  <option value="published">Published — visible now</option>
                   <option value="registration_open">Registration open</option>
                   <option value="registration_closed">Registration closed</option>
                 </select>
@@ -127,18 +139,17 @@ export default async function AdminEventsPage({
               <SubmitButton pendingLabel="Creating…">Create event</SubmitButton>
             </div>
             <p className="hint" style={{ margin: 0 }}>
-              Dates are entered and displayed in UTC. Publishing notifies members and posts to Discord
-              when Iris is configured.
+              Dates are entered and displayed in UTC. A draft stays off the Events page until you
+              publish it. Publishing notifies members and posts to Discord when Iris is configured.
             </p>
           </form>
         </section>
       </div>
 
       <p className="hint" style={{ marginTop: 26 }}>
-        Need to reschedule? Open the event, change the time and save — registered members are notified
+        Need to reschedule? Open the event, change the time and save. Registered members are notified,
         and Iris posts the schedule change.
       </p>
-      <span className="hint">{datetimeLocal(new Date()) ? "" : ""}</span>
     </div>
   );
 }

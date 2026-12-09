@@ -45,8 +45,8 @@ export default async function WorkshopPage({
       <PageHeader
         icon="layers"
         eyebrow="Atlas Workshop"
-        title="Made by members."
-        description="Games, tools, bots and experiments — plus guides and references for building your own."
+        title="What members are building."
+        description="Games, tools, bots and experiments, plus guides and references for your own work."
         actions={
           canSubmit ? (
             <Link className="btn btn-primary" href="/workshop/new">
@@ -73,8 +73,8 @@ export default async function WorkshopPage({
       />
 
       {projects.length === 0 ? (
-        <EmptyState title={category ? `No ${category} projects yet` : "Workshop's quiet"}>
-          Approved projects show up here. Members submit from this page.
+        <EmptyState title={category ? `No ${category} projects yet` : "No projects yet"}>
+          Members submit projects from this page. Approved ones appear here.
         </EmptyState>
       ) : (
         <div className="rows projects stagger">
@@ -106,16 +106,10 @@ export default async function WorkshopPage({
         </div>
       )}
 
-      <Section
-        title="Resources"
-        id="resources"
-        href="/workshop#resources"
-        linkLabel={`${resources.length} saved`}
-        className="reveal"
-      >
+      <Section title="Resources" id="resources" className="reveal">
         {resourceGroups.length === 0 ? (
-          <EmptyState title="Nothing saved yet">
-            Guides and tools show up here. Until then, ask in the{" "}
+          <EmptyState title="No resources saved yet">
+            Guides and tools appear here. Until then, ask in the{" "}
             <a
               className="link-accent"
               href="https://discord.com"

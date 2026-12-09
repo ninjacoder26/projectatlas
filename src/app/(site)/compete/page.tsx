@@ -20,8 +20,8 @@ export default async function CompetePage() {
       <PageHeader
         icon="trophy"
         eyebrow="Compete"
-        title="Play. Build. Win."
-        description="Tournaments with real brackets and hackathons with a deadline — on your own or with a team."
+        title="Tournaments and hackathons."
+        description="Brackets that run themselves and hackathons with a deadline. Enter alone or with a team."
         actions={
           <Link className="btn" href="/events">
             Events
@@ -38,7 +38,7 @@ export default async function CompetePage() {
         </a>
       </nav>
 
-      <Section title="Tournaments" id="tournaments" linkLabel="Brackets" href="/compete#tournaments">
+      <Section title="Tournaments" id="tournaments">
         {tournaments.length === 0 ? (
           <EmptyState title="Nothing running right now">
             The next tournament gets announced in <Link href="/dispatch">Dispatch</Link>.
@@ -125,7 +125,7 @@ export default async function CompetePage() {
         )}
       </Section>
 
-      <Section title="Hackathons" id="hackathons" linkLabel="Deadlines" href="/compete#hackathons">
+      <Section title="Hackathons" id="hackathons">
         {hackathons.length === 0 ? (
           <EmptyState title="No hackathons running">
             The next one gets announced in <Link href="/dispatch">Dispatch</Link>.
@@ -145,7 +145,9 @@ export default async function CompetePage() {
                   <div className="row-title">{hackathon.title}</div>
                   <div className="row-sub">
                     {hackathon.summary ??
-                      "Submissions, teams and judging details are on the hackathon page."}
+                      (hackathon.theme
+                        ? `${hackathon.theme} · build sprint`
+                        : "Build sprint with a submission deadline.")}
                   </div>
                 </div>
                 <div className="row-side">

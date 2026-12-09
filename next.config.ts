@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ["pg"],
+  experimental: {
+    // Keep a visited page in the client router cache so Back and repeat visits
+    // are instant, and prefetch dynamic routes on hover.
+    staleTimes: { dynamic: 30, static: 180 },
+    dynamicOnHover: true,
+  },
   async redirects() {
     return [
       // Removed: the Iris page.

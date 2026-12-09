@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 
-export function SiteFooter({ communityUrl }: { communityUrl: string }) {
+export function SiteFooter({
+  communityUrl,
+  signedIn = false,
+}: {
+  communityUrl: string;
+  signedIn?: boolean;
+}) {
   return (
     <footer className="site-footer">
       <div className="shell footer-inner">
@@ -12,9 +18,9 @@ export function SiteFooter({ communityUrl }: { communityUrl: string }) {
             </span>
             Atlas <span>One</span>
           </div>
-          <p className="hint" style={{ marginTop: 12, maxWidth: "34ch" }}>
-            The community platform for Project Atlas. Conversation lives on Discord; everything
-            around it lives here.
+          <p className="hint" style={{ marginTop: 12, maxWidth: "36ch" }}>
+            Events, competitions and projects from the Project Atlas community. Conversation
+            happens on Discord.
           </p>
         </div>
         <div className="footer-cols">
@@ -37,7 +43,9 @@ export function SiteFooter({ communityUrl }: { communityUrl: string }) {
                 Discord
               </a>
             ) : null}
-            <Link href="/login">Sign in</Link>
+            <Link href={signedIn ? "/account" : "/login"}>
+              {signedIn ? "Your account" : "Sign in"}
+            </Link>
           </div>
         </div>
       </div>

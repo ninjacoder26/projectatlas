@@ -4,7 +4,7 @@ import { requirePermissionPage } from "@/lib/auth/viewer";
 import { listReports } from "@/lib/reports";
 import { resolveReportAction } from "@/lib/actions/admin/content";
 import { SubmitButton } from "@/components/submit-button";
-import { Notice } from "@/components/ui";
+import { EmptyState, Notice } from "@/components/ui";
 import { relativeTime, titleCase } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Reports · Admin" };
@@ -88,7 +88,9 @@ export default async function AdminReportsPage({
         <span className="more">{open.length}</span>
       </div>
       {open.length === 0 ? (
-        <p className="hint">Nothing to review.</p>
+        <EmptyState title="No open reports">
+          Members can report a project from its page. Reports appear here for review.
+        </EmptyState>
       ) : (
         <div className="stack" style={{ gap: 12 }}>{open.map(renderReport)}</div>
       )}

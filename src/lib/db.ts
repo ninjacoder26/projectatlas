@@ -2,8 +2,8 @@ import { Pool, type PoolClient, type QueryResultRow } from "pg";
 import { getEnv } from "@/lib/env";
 
 /**
- * A single pool per process. Serverless instances keep it small
- * (DATABASE_POOL_MAX defaults to 3); long-lived Node processes can raise it.
+ * A single pool per process, capped at 3 clients: the Supabase pooler limits
+ * how many connections one deployment may hold open.
  */
 
 type GlobalWithPool = typeof globalThis & { __atlashubPool?: Pool };
@@ -17,7 +17,7 @@ function createPool(): Pool {
   }
   const pool = new Pool({
     connectionString: env.databaseUrl,
-    max: env.databasePoolMax,
+    max: 3,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
     application_name: "atlashub",

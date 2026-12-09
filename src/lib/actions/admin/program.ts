@@ -118,6 +118,7 @@ export async function setEventStatusAction(form: FormData): Promise<never> {
     });
     revalidatePath(`/admin/events/${id}`);
     revalidatePath("/events");
+    revalidatePath("/");
     return `Event set to ${status.replace(/_/g, " ")}.`;
   });
 }

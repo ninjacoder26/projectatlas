@@ -29,7 +29,7 @@ const PILLARS: Array<{
     href: "/events",
     icon: "calendar",
     title: "Events",
-    text: "Game nights, workshops and meetups.",
+    text: "Game nights and meetups.",
     tone: "events",
   },
   {
@@ -43,7 +43,7 @@ const PILLARS: Array<{
     href: "/workshop",
     icon: "layers",
     title: "Workshop",
-    text: "What members are building.",
+    text: "Projects from members.",
     tone: "workshop",
   },
   {
@@ -129,8 +129,8 @@ export default async function HomePage() {
               The Atlas community, <em>outside chat</em>.
             </h1>
             <p className="hero-lede">
-              Events to show up for, tournaments worth grinding, hackathons with a deadline, and a
-              workshop full of whatever members are making right now.
+              Events with sign-ups, tournaments with brackets, hackathons with deadlines, and the
+              workshop where members post what they are building.
             </p>
             <div className="hero-actions">
               {settings.community_discord_url ? (
@@ -165,7 +165,7 @@ export default async function HomePage() {
             <div className="hp-head">
               <span className="hp-label">
                 <span className="live-dot" />
-                {showAgenda ? "Live on Atlas" : "From Atlas"}
+                {showAgenda ? "Next up" : "Atlas One"}
               </span>
               <span className="hp-title">This week</span>
             </div>
@@ -186,7 +186,7 @@ export default async function HomePage() {
                 ))
               ) : (
                 <div className="hp-empty">
-                  The calendar is quiet. New events land in Dispatch first.
+                  Nothing is scheduled yet. New events are announced in Dispatch first.
                 </div>
               )}
             </div>

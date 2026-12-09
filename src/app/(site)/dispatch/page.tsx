@@ -23,8 +23,8 @@ export default async function DispatchPage({
       <PageHeader
         icon="book"
         eyebrow="Atlas Dispatch"
-        title="The word from the team."
-        description="Platform updates, event notices and results, published here by the Atlas team."
+        title="Updates from the Atlas team."
+        description="Release notes, event notices and results. Only published posts appear here."
       />
 
       <FilterNav

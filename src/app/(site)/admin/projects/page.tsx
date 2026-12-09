@@ -4,7 +4,8 @@ import { requirePermissionPage } from "@/lib/auth/viewer";
 import { listProjects, type ProjectStatus } from "@/lib/projects";
 import { featureProjectAction, reviewProjectAction } from "@/lib/actions/admin/content";
 import { SubmitButton } from "@/components/submit-button";
-import { Notice } from "@/components/ui";
+import { EmptyState, Notice } from "@/components/ui";
+import { FilterNav } from "@/components/filter-nav";
 import { relativeTime, titleCase } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Workshop · Admin" };
@@ -41,21 +42,19 @@ export default async function AdminProjectsPage({
       </div>
       <Notice notice={params.notice} error={params.error} />
 
-      <div className="chips" style={{ marginBottom: 22 }}>
-        {TABS.map((tab) => (
-          <Link
-            key={tab.key}
-            href={`/admin/projects?status=${tab.key}`}
-            className="chip"
-            style={status === tab.key ? { color: "var(--text)", borderColor: "var(--line-strong)" } : undefined}
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </div>
+      <FilterNav
+        label="Filter projects by status"
+        activeHref={`/admin/projects?status=${status}`}
+        links={TABS.map((tab) => ({
+          href: `/admin/projects?status=${tab.key}`,
+          label: tab.label,
+        }))}
+      />
 
       {projects.length === 0 ? (
-        <p className="hint">Nothing in this list.</p>
+        <EmptyState title="Nothing in this list">
+          Projects appear here when a member submits one. The Workshop page shows what is published.
+        </EmptyState>
       ) : (
         <div className="stack" style={{ gap: 14 }}>
           {projects.map((project) => (

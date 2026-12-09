@@ -10,6 +10,7 @@ import {
 } from "@/lib/actions/admin/content";
 import { SubmitButton } from "@/components/submit-button";
 import { Notice } from "@/components/ui";
+import { BackLink } from "@/components/back-link";
 import { formatFullDate, titleCase } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Edit announcement" };
@@ -28,7 +29,8 @@ export default async function AdminAnnouncementPage({
 
   return (
     <div>
-      <div className="admin-head">
+      <BackLink href="/admin/dispatch" label="Atlas Dispatch" />
+      <div className="admin-head" style={{ marginTop: 10 }}>
         <div>
           <h1>{announcement.title}</h1>
           <p>
@@ -95,7 +97,9 @@ export default async function AdminAnnouncementPage({
               </form>
             ) : (
               <p className="hint" style={{ margin: 0 }}>
-                Published {announcement.published_at ? formatFullDate(announcement.published_at) : ""}.
+                {announcement.published_at
+                  ? `Published ${formatFullDate(announcement.published_at)}. `
+                  : "Published. "}
                 Publishing again will not repost to Discord.
               </p>
             )}

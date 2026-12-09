@@ -7,7 +7,7 @@ import {
   updateResourceAction,
 } from "@/lib/actions/admin/content";
 import { SubmitButton } from "@/components/submit-button";
-import { Notice } from "@/components/ui";
+import { EmptyState, Notice } from "@/components/ui";
 import { titleCase } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Resources · Admin" };
@@ -41,7 +41,9 @@ export default async function AdminResourcesPage({
             <span className="more">{resources.length}</span>
           </div>
           {resources.length === 0 ? (
-            <p className="hint">No resources yet.</p>
+            <EmptyState title="No resources yet">
+              Add a guide, a tool or a reference with the form on the right.
+            </EmptyState>
           ) : (
             <div className="stack" style={{ gap: 12 }}>
               {resources.map((resource) => (

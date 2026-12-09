@@ -266,6 +266,8 @@ export async function setEventStatus(
   status: EventStatus,
   actor: { discordId: string; name: string },
 ): Promise<void> {
+  const previous = await getEventById(id);
+  if (!previous) throw new Error("That event no longer exists.");
   const row = await queryOne<EventRow>(
     `update events set status = $2 where id = $1 returning ${COLUMNS}`,
     [id, status],
@@ -279,6 +281,10 @@ export async function setEventStatus(
     targetId: id,
     summary: `Set “${row.title}” to ${status.replace(/_/g, " ")}`,
   });
+  // Leaving draft is a publication: announce it the same way Save does.
+  if (previous.status === "draft" && status !== "draft" && status !== "cancelled") {
+    await announceEvent(row, actor);
+  }
 }
 
 export function registrationState(event: EventRow): "open" | "closes_soon" | "closed" | "full" | "ended" {

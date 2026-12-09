@@ -9,11 +9,13 @@ import {
 } from "@/lib/events";
 import { cancelEventRegistrationAction, registerForEventAction } from "@/lib/actions/participation";
 import { getViewer } from "@/lib/auth/viewer";
+import { can } from "@/lib/permissions";
 import { getSettings } from "@/lib/settings";
 import { formatDateTime, titleCase } from "@/lib/format";
 import { Markdown } from "@/lib/markdown";
 import { SubmitButton } from "@/components/submit-button";
 import { DefinitionList, Notice, StatusText } from "@/components/ui";
+import { BackLink } from "@/components/back-link";
 
 export async function generateMetadata({
   params,
@@ -45,6 +47,10 @@ export default async function EventPage({
   const event = await getEventBySlug(slug);
   if (!event) notFound();
   const viewer = await getViewer();
+  // A draft stays private until an event manager publishes it.
+  if (event.status === "draft" && !(viewer && can(viewer.permissions, "events.manage"))) {
+    notFound();
+  }
   const settings = await getSettings();
   const registration = viewer ? await myEventRegistration(event.id, viewer.member.discord_id) : null;
   const state = registrationState(event);
@@ -55,18 +61,17 @@ export default async function EventPage({
     <div className="shell page page-events">
       <div className="split">
         <div>
-          <Link href="/events" className="meta" style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)" }}>
-            ← Events
-          </Link>
-          <div className="eyebrow" style={{ marginTop: 24 }}>
-            {titleCase(event.kind)}
-          </div>
-          <h1 style={{ marginTop: 12 }}>{event.title}</h1>
-          {event.summary ? (
-            <p className="dim" style={{ marginTop: 14, fontSize: "1.0625rem", maxWidth: "54ch" }}>
-              {event.summary}
-            </p>
-          ) : null}
+          <BackLink href="/events" label="Events" />
+          <header className="detail-head">
+            <div className="eyebrow">{titleCase(event.kind)}</div>
+            <h1 className="detail-title">{event.title}</h1>
+            {event.summary ? <p className="detail-lede">{event.summary}</p> : null}
+            <div className="detail-meta">
+              <StatusText tone={label.tone}>{label.text}</StatusText>
+              <span>{formatDateTime(event.starts_at)} UTC</span>
+              <span>{event.location}</span>
+            </div>
+          </header>
 
           <div style={{ marginTop: 32 }}>
             <DefinitionList
@@ -101,7 +106,7 @@ export default async function EventPage({
           ) : null}
         </div>
 
-        <aside style={{ position: "sticky", top: "90px" }}>
+        <aside className="detail-aside">
           <div className="panel">
             <div className="panel-head">
               <h3>Registration</h3>

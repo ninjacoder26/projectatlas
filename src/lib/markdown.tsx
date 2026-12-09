@@ -99,6 +99,19 @@ export function Markdown({ text }: { text: string }) {
       blocks.push(<hr key={`hr-${blocks.length}`} />);
       continue;
     }
+    const image = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/.exec(line.trim());
+    if (image) {
+      flushAll();
+      counter += 1;
+      blocks.push(
+        <figure key={`img-${counter}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image[2]} alt={image[1] || ""} loading="lazy" decoding="async" />
+          {image[1] ? <figcaption>{image[1]}</figcaption> : null}
+        </figure>,
+      );
+      continue;
+    }
     if (line.startsWith("> ")) {
       flushParagraph();
       flushList();

@@ -1,11 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useLinkStatus } from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export type FilterLink = { href: string; label: string };
 
 type Box = { left: number; top: number; width: number; height: number };
+
+function PendingMark() {
+  const { pending } = useLinkStatus();
+  return <span className="link-pending" data-on={pending ? "true" : "false"} aria-hidden="true" />;
+}
 
 /**
  * Category filters with the same sliding highlight as the main nav, so
@@ -75,6 +81,7 @@ export function FilterNav({
           aria-current={link.href === activeHref ? "page" : undefined}
         >
           {link.label}
+          <PendingMark />
         </Link>
       ))}
     </nav>

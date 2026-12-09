@@ -19,6 +19,7 @@ import { Markdown } from "@/lib/markdown";
 import { BracketBoard } from "@/components/bracket";
 import { SubmitButton } from "@/components/submit-button";
 import { DefinitionList, Notice, StatusText } from "@/components/ui";
+import { BackLink } from "@/components/back-link";
 
 export async function generateMetadata({
   params,
@@ -58,10 +59,8 @@ export default async function TournamentPage({
 
   return (
     <div className="shell page page-tournaments">
-      <Link href="/compete" className="meta" style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)" }}>
-        ← Tournaments
-      </Link>
-      <div className="page-head" style={{ marginTop: 20 }}>
+      <BackLink href="/compete#tournaments" label="Compete" />
+      <div className="page-head" style={{ marginTop: 12 }}>
         <div>
           <div className="eyebrow">
             {tournament.game} · {titleCase(tournament.format.replace(/_/g, " "))}
@@ -178,7 +177,7 @@ export default async function TournamentPage({
           </div>
         </div>
 
-        <aside style={{ position: "sticky", top: "90px" }}>
+        <aside className="detail-aside">
           <div className="panel">
             <div className="panel-head">
               <h3>Entry</h3>

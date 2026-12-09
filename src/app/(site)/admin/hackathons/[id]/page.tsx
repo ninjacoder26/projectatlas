@@ -11,6 +11,7 @@ import {
 } from "@/lib/actions/hackathons";
 import { SubmitButton } from "@/components/submit-button";
 import { Notice } from "@/components/ui";
+import { BackLink } from "@/components/back-link";
 import { datetimeLocal, formatDateTime, titleCase } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Hackathon · Admin" };
@@ -33,7 +34,8 @@ export default async function AdminHackathonPage({
 
   return (
     <div>
-      <div className="admin-head">
+      <BackLink href="/admin/hackathons" label="Hackathons" />
+      <div className="admin-head" style={{ marginTop: 10 }}>
         <div>
           <h1>{hackathon.title}</h1>
           <p>
