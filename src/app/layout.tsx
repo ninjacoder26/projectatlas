@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./theme.css";
 import "./refresh.css";
+import "./play.css";
 
 export const dynamic = "force-dynamic";
 

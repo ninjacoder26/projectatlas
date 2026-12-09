@@ -31,6 +31,15 @@ export default async function CompetePage() {
         }
       />
 
+      <nav className="jump" aria-label="Jump to a section">
+        <a className="chip" href="#tournaments">
+          Tournaments
+        </a>
+        <a className="chip" href="#hackathons">
+          Hackathons
+        </a>
+      </nav>
+
       <Section title="Tournaments" id="tournaments">
         {active.length === 0 ? (
           <EmptyState
@@ -70,17 +79,9 @@ export default async function CompetePage() {
 
       <Section title="Hackathons" id="hackathons">
         {running.length === 0 ? (
-          <EmptyState
-            title="No hackathon is open"
-            icon="spark"
-            action={
-              <Link className="btn btn-primary" href="/dispatch">
-                Read Dispatch
-              </Link>
-            }
-          >
+          <EmptyState title="No hackathon is open" icon="spark">
             A hackathon page lists the theme, deadline, rules and judging criteria. Nothing is open
-            right now.
+            right now. New ones are announced in Dispatch.
           </EmptyState>
         ) : (
           <div className="event-list">
