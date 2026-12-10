@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
   getEventBySlug,
-  myEventRegistration,
+  myEventRegistrationForSession,
   registrationState,
   type EventRow,
 } from "@/lib/events";
+import { sessionIdHash } from "@/lib/auth/session";
 import { cancelEventRegistrationAction, registerForEventAction } from "@/lib/actions/participation";
 import { getViewer } from "@/lib/auth/viewer";
 import { can } from "@/lib/permissions";
@@ -45,15 +46,20 @@ export default async function EventPage({
   searchParams: Promise<{ notice?: string; error?: string }>;
 }) {
   const [{ slug }, messages] = await Promise.all([params, searchParams]);
-  const event = await getEventBySlug(slug);
+  // The cookie alone identifies this person, so the event, the viewer, the
+  // settings and the registration all leave in one wave.
+  const sessionHash = await sessionIdHash();
+  const [event, viewer, settings, registration] = await Promise.all([
+    getEventBySlug(slug),
+    getViewer(),
+    getSettings(),
+    sessionHash ? myEventRegistrationForSession(slug, sessionHash) : Promise.resolve(null),
+  ]);
   if (!event) notFound();
-  const viewer = await getViewer();
   // A draft stays private until an event manager publishes it.
   if (event.status === "draft" && !(viewer && can(viewer.permissions, "events.manage"))) {
     notFound();
   }
-  const settings = await getSettings();
-  const registration = viewer ? await myEventRegistration(event.id, viewer.member.discord_id) : null;
   const state = registrationState(event);
   const label = stateLabel(event);
   const registeredCount = event.registered_count ?? 0;

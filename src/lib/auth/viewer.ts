@@ -23,6 +23,8 @@ export type Viewer = {
   isMember: boolean;
   /** Whether the platform holds an up-to-date membership answer. */
   membershipVerified: boolean;
+  /** Unread notifications, so the header does not need a second query. */
+  unread: number;
   isStaff: boolean;
 };
 
@@ -61,6 +63,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     permissions,
     isMember: member.membership_state === "member",
     membershipVerified,
+    unread: session.unread,
     isStaff: isStaff(permissions),
   };
 });

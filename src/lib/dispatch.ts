@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { isUuid, query, queryOne } from "@/lib/db";
 import { recordAudit } from "@/lib/audit";
 import { notifyMembers } from "@/lib/notifications";
@@ -57,9 +58,10 @@ export async function listAnnouncements(options: {
   );
 }
 
-export async function getAnnouncementBySlug(slug: string): Promise<AnnouncementRow | null> {
+/** Read once per request, shared by the page and its `generateMetadata`. */
+export const getAnnouncementBySlug = cache(async (slug: string): Promise<AnnouncementRow | null> => {
   return queryOne<AnnouncementRow>(`select ${COLUMNS} from announcements where slug = $1`, [slug]);
-}
+});
 
 export async function getAnnouncementById(id: string): Promise<AnnouncementRow | null> {
   if (!isUuid(id)) return null;

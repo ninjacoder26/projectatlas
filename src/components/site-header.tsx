@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getViewer } from "@/lib/auth/viewer";
-import { unreadNotificationCount } from "@/lib/notifications";
 import { displayName } from "@/lib/format";
 import { Avatar } from "@/components/ui";
 import { Icon } from "@/components/icons";
@@ -51,7 +50,8 @@ export function SiteHeaderFallback() {
 
 export async function SiteHeader() {
   const viewer = await getViewer();
-  const unread = viewer ? await unreadNotificationCount(viewer.member.discord_id) : 0;
+  // The session query already counts unread notifications.
+  const unread = viewer?.unread ?? 0;
   return (
     <HeaderFrame
       side={
@@ -66,18 +66,18 @@ export async function SiteHeader() {
               <Link
                 href="/account"
                 className="icon-button"
+                title="Your account and notifications"
                 aria-label={
                   unread > 0
                     ? `Your account and notifications, ${unread} unread`
                     : "Your account and notifications"
                 }
-                style={{ border: "none" }}
               >
                 <Avatar
                   discordId={viewer.member.discord_id}
                   hash={viewer.member.avatar_hash}
                   name={displayName(viewer.member)}
-                  size={28}
+                  size={32}
                 />
                 {unread > 0 ? <span className="dot">{unread > 9 ? "9+" : unread}</span> : null}
               </Link>

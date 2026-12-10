@@ -18,8 +18,12 @@ function createPool(): Pool {
   }
   const pool = new Pool({
     connectionString: env.databaseUrl,
-    max: 6,
-    idleTimeoutMillis: 30_000,
+    // The account page asks eight questions at once. Fewer clients than that
+    // would make it wait for a whole extra round trip.
+    max: 8,
+    // Each new connection costs two or three round trips to the pooler, so a
+    // quiet minute must not force one. Six clients stay well inside the limit.
+    idleTimeoutMillis: 120_000,
     connectionTimeoutMillis: 10_000,
     application_name: "atlashub",
     ssl: env.databaseSsl ? { rejectUnauthorized: false } : undefined,
@@ -45,7 +49,7 @@ export function getPool(): Pool {
  */
 export async function warmPool(): Promise<void> {
   const pool = getPool();
-  await Promise.allSettled(Array.from({ length: 6 }, () => pool.query("select 1")));
+  await Promise.allSettled(Array.from({ length: 8 }, () => pool.query("select 1")));
 }
 
 export async function query<T extends QueryResultRow>(

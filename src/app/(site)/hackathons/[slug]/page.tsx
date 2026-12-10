@@ -41,9 +41,9 @@ export default async function HackathonPage({
   searchParams: Promise<{ notice?: string; error?: string }>;
 }) {
   const [{ slug }, messages] = await Promise.all([params, searchParams]);
-  const hackathon = await getHackathonBySlug(slug);
+  // One wave for the hackathon and the viewer.
+  const [hackathon, viewer] = await Promise.all([getHackathonBySlug(slug), getViewer()]);
   if (!hackathon) notFound();
-  const viewer = await getViewer();
   const [settings, teams, submissions, myTeam, submission] = await Promise.all([
     getSettings(),
     listHackathonTeams(hackathon.id),

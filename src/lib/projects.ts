@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { isUuid, query, queryOne } from "@/lib/db";
 import { recordAudit } from "@/lib/audit";
 import { notifySpecificMembers } from "@/lib/notifications";
@@ -89,14 +90,15 @@ export async function countProjects(): Promise<number> {
   return Number(row?.count ?? 0);
 }
 
-export async function getProjectBySlug(slug: string): Promise<ProjectRow | null> {
+/** Read once per request, shared by the page and its `generateMetadata`. */
+export const getProjectBySlug = cache(async (slug: string): Promise<ProjectRow | null> => {
   return queryOne<ProjectRow>(
     `select ${COLUMNS}, ${CREATOR_NAME}
      from projects p left join members m on m.discord_id = p.creator_discord_id
      where p.slug = $1`,
     [slug],
   );
-}
+});
 
 export async function getProjectById(id: string): Promise<ProjectRow | null> {
   if (!isUuid(id)) return null;
@@ -115,6 +117,19 @@ export type ContributorRow = {
   global_name: string | null;
   avatar_hash: string | null;
 };
+
+/** The same list, found from the slug, so a page needs only one round trip. */
+export async function listContributorsBySlug(slug: string): Promise<ContributorRow[]> {
+  return query<ContributorRow>(
+    `select c.discord_id, c.role, coalesce(m.username, 'unknown') as username,
+            m.global_name, m.avatar_hash
+     from project_contributors c
+     join projects p on p.id = c.project_id
+     left join members m on m.discord_id = c.discord_id
+     where p.slug = $1 order by c.role, c.discord_id`,
+    [slug],
+  );
+}
 
 export async function listContributors(projectId: string): Promise<ContributorRow[]> {
   return query<ContributorRow>(

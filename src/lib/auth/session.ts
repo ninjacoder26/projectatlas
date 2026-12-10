@@ -59,6 +59,8 @@ export async function readSession(): Promise<SessionRow | null> {
 export async function readSessionMember(): Promise<{
   member: MemberRow;
   roleKeys: string[];
+  /** Unread notifications, read in the same query as the member. */
+  unread: number;
 } | null> {
   const store = await cookies();
   const token = store.get(COOKIE_NAME)?.value;
@@ -66,9 +68,11 @@ export async function readSessionMember(): Promise<{
   const columns = MEMBER_COLUMNS.split(",")
     .map((column) => `m.${column.trim()}`)
     .join(", ");
-  const row = await queryOne<MemberRow & { role_keys: string[] | null }>(
+  const row = await queryOne<MemberRow & { role_keys: string[] | null; unread: number }>(
     `select ${columns},
-       coalesce(array_agg(distinct mr.role_key) filter (where mr.role_key is not null), '{}') as role_keys
+       coalesce(array_agg(distinct mr.role_key) filter (where mr.role_key is not null), '{}') as role_keys,
+       (select count(*) from notifications n
+         where n.discord_id = m.discord_id and n.read_at is null)::int as unread
      from sessions s
      join members m on m.discord_id = s.discord_id
      left join member_roles mr on mr.discord_id = m.discord_id
@@ -77,7 +81,17 @@ export async function readSessionMember(): Promise<{
     [hashToken(token)],
   );
   if (!row) return null;
-  return { member: row, roleKeys: row.role_keys ?? [] };
+  return { member: row, roleKeys: row.role_keys ?? [], unread: Number(row.unread ?? 0) };
+}
+
+/**
+ * The stored hash of the current cookie, without a database call. Pages use it
+ * to read a signed-in person's own row in the same round trip as their content.
+ */
+export async function sessionIdHash(): Promise<string | null> {
+  const store = await cookies();
+  const token = store.get(COOKIE_NAME)?.value;
+  return token ? hashToken(token) : null;
 }
 
 export async function destroySession(): Promise<void> {

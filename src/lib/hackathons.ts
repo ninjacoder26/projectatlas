@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { isUuid, query, queryOne, transaction } from "@/lib/db";
 import { recordAudit } from "@/lib/audit";
 import { notifySpecificMembers, notifyMembers } from "@/lib/notifications";
@@ -59,9 +60,10 @@ export async function listHackathons(options: { includeDrafts?: boolean; limit?:
   );
 }
 
-export async function getHackathonBySlug(slug: string): Promise<HackathonRow | null> {
+/** Read once per request, shared by the page and its `generateMetadata`. */
+export const getHackathonBySlug = cache(async (slug: string): Promise<HackathonRow | null> => {
   return queryOne<HackathonRow>(`select ${COLUMNS} from hackathons where slug = $1`, [slug]);
-}
+});
 
 export async function getHackathonById(id: string): Promise<HackathonRow | null> {
   if (!isUuid(id)) return null;

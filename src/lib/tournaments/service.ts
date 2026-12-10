@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
+import { cache } from "react";
 import { isUuid, query, queryOne, transaction } from "@/lib/db";
 import { recordAudit } from "@/lib/audit";
 import { notifyMembers, notifySpecificMembers } from "@/lib/notifications";
@@ -88,12 +89,15 @@ const MATCH_COLUMNS = `id, tournament_id, bracket, round, position, label, best_
   entry_b, winner_entry, score_a, score_b, status, scheduled_at, winner_to_match, winner_to_slot,
   loser_to_match, loser_to_slot, is_reset`;
 
-export async function getTournamentBySlug(slug: string): Promise<TournamentRow | null> {
-  return queryOne<TournamentRow>(
-    `select ${TOURNAMENT_COLUMNS} from tournaments where slug = $1`,
-    [slug],
-  );
-}
+/** Read once per request, shared by the page and its `generateMetadata`. */
+export const getTournamentBySlug = cache(
+  async (slug: string): Promise<TournamentRow | null> => {
+    return queryOne<TournamentRow>(
+      `select ${TOURNAMENT_COLUMNS} from tournaments where slug = $1`,
+      [slug],
+    );
+  },
+);
 
 export async function getTournamentById(id: string): Promise<TournamentRow | null> {
   if (!isUuid(id)) return null;
@@ -521,8 +525,14 @@ export type BracketView = {
   rounds: Array<{ bracket: string; round: number; label: string; matches: MatchRow[] }>;
 };
 
-export async function getBracketView(tournamentId: string): Promise<BracketView | null> {
-  const tournament = await getTournamentById(tournamentId);
+/**
+ * `known` lets a caller that already read the tournament skip a second read.
+ */
+export async function getBracketView(
+  tournamentId: string,
+  known?: TournamentRow,
+): Promise<BracketView | null> {
+  const tournament = known ?? (await getTournamentById(tournamentId));
   if (!tournament) return null;
   const [entries, matches] = await Promise.all([
     listTournamentEntries(tournamentId),

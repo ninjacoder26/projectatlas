@@ -5,7 +5,7 @@ import { getMemberByUsername } from "@/lib/members";
 import { projectsForMember } from "@/lib/projects";
 import { query } from "@/lib/db";
 import { getViewer } from "@/lib/auth/viewer";
-import { displayName, formatFullDate, safeUrl, titleCase, truncate } from "@/lib/format";
+import { displayName, formatFullDate, pluralize, safeUrl, titleCase, truncate } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
 import { Avatar, EmptyState, StatLine } from "@/components/ui";
 import { BackLink } from "@/components/back-link";
@@ -26,10 +26,14 @@ export default async function MemberPage({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
-  const member = await getMemberByUsername(decodeURIComponent(username));
-  if (!member) notFound();
-  const [viewer, projects, tournaments, hackathons, events, settings] = await Promise.all([
+  // One wave for the profile owner, the viewer and the settings.
+  const [member, viewer, settings] = await Promise.all([
+    getMemberByUsername(decodeURIComponent(username)),
     getViewer(),
+    getSettings(),
+  ]);
+  if (!member) notFound();
+  const [projects, tournaments, hackathons, events] = await Promise.all([
     projectsForMember(member.discord_id),
     query<{ title: string; slug: string; status: string; game: string }>(
       `select t.title, t.slug, e.status, t.game
@@ -50,7 +54,6 @@ export default async function MemberPage({
        where r.discord_id = $1 and r.status in ('registered', 'attended')`,
       [member.discord_id],
     ),
-    getSettings(),
   ]);
   const isSelf = viewer?.member.discord_id === member.discord_id;
   const website = safeUrl(member.website_url);
@@ -180,7 +183,7 @@ export default async function MemberPage({
           <div className="section-head">
             <h2>Participation</h2>
             <span className="more">
-              {Number(events[0]?.count ?? 0)} event registrations
+              {pluralize(Number(events[0]?.count ?? 0), "event registration")}
             </span>
           </div>
           <div className="rows" style={{ borderTop: 0 }}>

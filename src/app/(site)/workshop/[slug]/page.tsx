@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getProjectBySlug, listContributors } from "@/lib/projects";
+import { getProjectBySlug, listContributorsBySlug } from "@/lib/projects";
 import { getViewer } from "@/lib/auth/viewer";
 import { can } from "@/lib/permissions";
 import { reportProjectAction } from "@/lib/actions/projects";
@@ -29,9 +29,13 @@ export default async function ProjectPage({
   searchParams: Promise<{ notice?: string; error?: string }>;
 }) {
   const [{ slug }, messages] = await Promise.all([params, searchParams]);
-  const project = await getProjectBySlug(slug);
+  // Contributors are found from the slug, so one wave covers the whole page.
+  const [project, viewer, contributors] = await Promise.all([
+    getProjectBySlug(slug),
+    getViewer(),
+    listContributorsBySlug(slug),
+  ]);
   if (!project) notFound();
-  const [viewer, contributors] = await Promise.all([getViewer(), listContributors(project.id)]);
   const isCreator = viewer?.member.discord_id === project.creator_discord_id;
   const isReviewer = viewer ? can(viewer.permissions, "projects.review") : false;
   const canView = project.status === "approved" || isCreator || isReviewer;

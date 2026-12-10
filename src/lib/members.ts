@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { query, queryOne } from "@/lib/db";
 import type { DiscordUser } from "@/lib/auth/discord";
 
@@ -51,7 +52,8 @@ export async function getMemberByDiscordId(discordId: string): Promise<MemberRow
   );
 }
 
-export async function getMemberByUsername(username: string): Promise<MemberRow | null> {
+/** Read once per request, shared by the page and its `generateMetadata`. */
+export const getMemberByUsername = cache(async (username: string): Promise<MemberRow | null> => {
   return queryOne<MemberRow>(
     `select ${MEMBER_COLUMNS} from members
      where lower(username) = lower($1) or lower(coalesce(global_name, '')) = lower($1)
@@ -59,7 +61,7 @@ export async function getMemberByUsername(username: string): Promise<MemberRow |
      limit 1`,
     [username],
   );
-}
+});
 
 export async function listMembers(limit = 60, offset = 0): Promise<MemberRow[]> {
   return query<MemberRow>(

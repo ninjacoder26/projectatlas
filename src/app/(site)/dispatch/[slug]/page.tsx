@@ -22,9 +22,11 @@ export default async function AnnouncementPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const announcement = await getAnnouncementBySlug(slug);
+  const [announcement, viewer] = await Promise.all([
+    getAnnouncementBySlug(slug),
+    getViewer(),
+  ]);
   if (!announcement) notFound();
-  const viewer = await getViewer();
   const canSeeDraft =
     announcement.status === "published" ||
     (viewer && (viewer.roles.includes("owner") || viewer.roles.includes("admin")));

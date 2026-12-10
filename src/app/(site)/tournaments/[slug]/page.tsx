@@ -39,18 +39,19 @@ export default async function TournamentPage({
   searchParams: Promise<{ notice?: string; error?: string }>;
 }) {
   const [{ slug }, messages] = await Promise.all([params, searchParams]);
-  const tournament = await getTournamentBySlug(slug);
-  if (!tournament) notFound();
-  const [view, viewer, settings] = await Promise.all([
-    getBracketView(tournament.id),
+  // One wave for the tournament, the viewer and the settings.
+  const [tournament, viewer, settings] = await Promise.all([
+    getTournamentBySlug(slug),
     getViewer(),
     getSettings(),
   ]);
+  if (!tournament) notFound();
+  // A second wave reads the bracket and this person's entry together.
+  const [view, myEntry] = await Promise.all([
+    getBracketView(tournament.id, tournament),
+    viewer ? myTournamentEntry(tournament.id, viewer.member.discord_id) : Promise.resolve(null),
+  ]);
   if (!view) notFound();
-
-  const myEntry = viewer
-    ? await myTournamentEntry(tournament.id, viewer.member.discord_id)
-    : null;
   const open = await registrationAllowed(tournament);
   const isManager = viewer ? can(viewer.permissions, "tournaments.manage") : false;
   const entryCount = view.entries.filter((entry) =>

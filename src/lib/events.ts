@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { isUuid, query, queryOne, transaction } from "@/lib/db";
 import { recordAudit } from "@/lib/audit";
 import { notifyMembers, notifySpecificMembers } from "@/lib/notifications";
@@ -69,7 +70,11 @@ export async function listEvents(options: {
   );
 }
 
-export async function getEventBySlug(slug: string): Promise<EventRow | null> {
+/**
+ * Read once per request. A page and its `generateMetadata` ask for the same
+ * event, so the second caller is answered from memory.
+ */
+export const getEventBySlug = cache(async (slug: string): Promise<EventRow | null> => {
   return queryOne<EventRow>(
     `select ${COLUMNS},
        (select count(*) from event_registrations r
@@ -78,7 +83,7 @@ export async function getEventBySlug(slug: string): Promise<EventRow | null> {
      from events where slug = $1`,
     [slug],
   );
-}
+});
 
 export async function getEventById(id: string): Promise<EventRow | null> {
   if (!isUuid(id)) return null;
@@ -466,6 +471,24 @@ export async function myEventRegistration(
   return queryOne<{ status: string }>(
     `select status from event_registrations where event_id = $1 and discord_id = $2`,
     [eventId, discordId],
+  );
+}
+
+/**
+ * The same answer, found from the event slug and the session hash. A page can
+ * then read the event and this person's registration in one round trip instead
+ * of waiting for the viewer first. An invalid or expired session finds nothing.
+ */
+export async function myEventRegistrationForSession(
+  slug: string,
+  sessionHash: string,
+): Promise<{ status: string } | null> {
+  return queryOne<{ status: string }>(
+    `select r.status from event_registrations r
+     join events e on e.id = r.event_id
+     join sessions s on s.discord_id = r.discord_id
+     where e.slug = $1 and s.id = $2 and s.expires_at > now()`,
+    [slug, sessionHash],
   );
 }
 
