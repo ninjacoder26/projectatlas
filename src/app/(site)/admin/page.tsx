@@ -65,22 +65,31 @@ export default async function AdminOverview({
     ]);
 
   const row = counts[0];
+  // The four numbers a staff member acts on, in the order they usually act.
   const metrics: Metric[] = [
-    { label: "Members", value: Number(row?.members ?? 0), href: "/admin/members", icon: "users" },
+    { label: "Projects to review", value: Number(row?.pending_projects ?? 0), href: "/admin/projects", icon: "layers" },
+    { label: "Reports open", value: Number(row?.open_reports ?? 0), href: "/admin/reports", icon: "shield" },
+    { label: "Hackathon entries", value: Number(row?.pending_submissions ?? 0), href: "/admin/hackathons", icon: "flag" },
     { label: "Upcoming events", value: Number(row?.upcoming_events ?? 0), href: "/admin/events", icon: "calendar" },
-    { label: "Open tournaments", value: Number(row?.open_tournaments ?? 0), href: "/admin/tournaments", icon: "trophy" },
-    { label: "Pending projects", value: Number(row?.pending_projects ?? 0), href: "/admin/projects", icon: "layers" },
   ];
+  const attention = metrics.reduce(
+    (total, metric) => total + (metric.label === "Upcoming events" ? 0 : metric.value),
+    0,
+  );
 
   return (
     <div>
       <div className="admin-head">
         <div>
-          <div className="eyebrow">Control panel</div>
-          <h1 style={{ marginTop: 8 }}>Overview</h1>
-          <p>What needs attention now. Everything links to where you act on it.</p>
+          <h1>Overview</h1>
+          <p>What needs attention now. Every card opens the place you act on it.</p>
         </div>
         <div className="head-actions">
+          {can(viewer.permissions, "events.manage") ? (
+            <Link className="btn btn-sm" href="/admin/events">
+              New event
+            </Link>
+          ) : null}
           {can(viewer.permissions, "dispatch.publish") ? (
             <Link className="btn btn-primary btn-sm" href="/admin/dispatch">
               Publish an update
@@ -93,17 +102,26 @@ export default async function AdminOverview({
 
       <div className="summary-grid">
         {metrics.map((metric) => (
-          <div className="summary-cell" key={metric.label}>
+          <Link className="summary-cell" href={metric.href} key={metric.label}>
             <span className="summary-icon">
               <Icon name={metric.icon} size={15} />
             </span>
-            <div className="value">{metric.value}</div>
-            <div className="label">{metric.label}</div>
-            <Link href={metric.href}>
-              Open <Icon name="arrow-right" size={12} />
-            </Link>
-          </div>
+            <span className="value">{metric.value}</span>
+            <span className="label">{metric.label}</span>
+            <span className="go" aria-hidden="true">
+              <Icon name="arrow-right" size={13} />
+            </span>
+          </Link>
         ))}
+      </div>
+
+      <div className="admin-facts">
+        <span>
+          <strong>{attention === 0 ? "Nothing" : attention}</strong>{" "}
+          {attention === 0 ? "is waiting for review" : attention === 1 ? "item needs attention" : "items need attention"}
+        </span>
+        <Link href="/admin/members">{Number(row?.members ?? 0)} members</Link>
+        <Link href="/admin/tournaments">{Number(row?.open_tournaments ?? 0)} open tournaments</Link>
       </div>
 
       <div className="admin-grid">

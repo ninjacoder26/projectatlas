@@ -16,11 +16,11 @@
 
 :root {
   /* One accent family per section. Mid-bright, never neon. */
-  --evt: #e3a75c;
-  --cmp: #e0877b;
-  --wrk: #5fc0ae;
-  --dsp: #7f9ff0;
-  --hack: #8fce9f;
+  --evt: #eaac5e;
+  --cmp: #e88b7d;
+  --wrk: #62c9b4;
+  --dsp: #86a4fb;
+  --hack: #93d6a3;
 
   --text-muted: #b7bcc4;
   --text-dim: #9aa1ac;
@@ -37,6 +37,8 @@
   --gap-section: 42px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* A softer settle than ease-out, used for every entrance and lift. */
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Section accents, derived from one value so soft and line always match. */
@@ -68,7 +70,7 @@
 .page-dispatch,
 .page-hackathons {
   --area-strong: color-mix(in srgb, var(--area) 62%, #ffffff);
-  --area-soft: color-mix(in srgb, var(--area) 13%, transparent);
+  --area-soft: color-mix(in srgb, var(--area) 15%, transparent);
   --area-line: color-mix(in srgb, var(--area) 36%, transparent);
 }
 
@@ -1242,6 +1244,284 @@ a.hp-row:hover .hp-name {
   }
 }
 
+/* ---------------------------------------------------- workshop shelf */
+
+/* Projects read as a shelf of covers, not a list of rows. Three across on a
+   desktop, two on a tablet, one on a phone. */
+.project-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.project-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  overflow: hidden;
+  transition:
+    transform 260ms var(--ease-spring),
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 240ms var(--ease-spring);
+}
+
+.project-card:hover,
+.project-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--area-line);
+  background: var(--surface-2);
+  box-shadow: 0 20px 38px -28px rgba(0, 0, 0, 1);
+}
+
+.project-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(120% 120% at 18% 0%, color-mix(in srgb, var(--wrk) 22%, transparent), transparent 72%),
+    linear-gradient(160deg, color-mix(in srgb, var(--wrk) 8%, transparent), transparent 58%),
+    var(--bg-deep);
+  overflow: hidden;
+}
+
+.project-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--ease-spring);
+}
+
+.project-card:hover .project-cover-img {
+  transform: scale(1.05);
+}
+
+.project-cover-art {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid color-mix(in srgb, var(--wrk) 34%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wrk) 14%, transparent);
+  color: color-mix(in srgb, var(--wrk) 76%, #ffffff);
+}
+
+.project-flag,
+.project-stage {
+  position: absolute;
+  top: 10px;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: 0.6875rem;
+  font-weight: 550;
+}
+
+.project-flag {
+  left: 10px;
+  background: var(--wrk);
+  color: #15171b;
+}
+
+.project-stage {
+  right: 10px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-deep) 82%, transparent);
+  color: var(--text);
+}
+
+.project-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px 16px;
+}
+
+.project-kicker {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--wrk) 72%, #ffffff);
+}
+
+.project-name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  color: var(--text);
+}
+
+.project-line {
+  color: var(--text-dim);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.project-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+  grid-column: auto;
+}
+
+.project-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+}
+
+/* The cover on the project page itself. */
+.project-hero {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  max-height: 340px;
+  margin-bottom: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background:
+    radial-gradient(120% 120% at 22% 0%, color-mix(in srgb, var(--wrk) 20%, transparent), transparent 72%),
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--wrk) 5%, transparent) 0 1px,
+      transparent 1px 16px
+    ),
+    var(--bg-deep);
+  overflow: hidden;
+}
+
+.project-hero.is-empty {
+  aspect-ratio: 16 / 5;
+}
+
+.project-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-hero-art {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border: 1px solid color-mix(in srgb, var(--wrk) 34%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wrk) 13%, transparent);
+  color: color-mix(in srgb, var(--wrk) 76%, #ffffff);
+}
+
+/* One card, one box: a fact list inside a panel drops its own frame. */
+.panel .kv {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* Small labels follow the same sentence-case style as the eyebrows. */
+.label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 550;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-faint);
+}
+
+/* A 404 or 500 that lands inside the site shell keeps one header, not two. */
+body:has(.site-header) .error-top,
+body:has(.site-header) .error-foot {
+  display: none;
+}
+
+.report-box {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.report-box > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+  cursor: pointer;
+  list-style: none;
+}
+
+.report-box > summary::-webkit-details-marker {
+  display: none;
+}
+
+.report-box > summary:hover {
+  color: var(--text);
+}
+
+.report-box[open] > summary {
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+
+.report-box form {
+  padding: 0 14px 14px;
+}
+
+@media (max-width: 1100px) {
+  .project-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .project-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-hero {
+    aspect-ratio: 16 / 9;
+    margin-bottom: 18px;
+  }
+
+  .project-hero.is-empty {
+    aspect-ratio: 16 / 6;
+  }
+}
+
+/* A slot for the account circle while the session is read. */
+.header-account-placeholder {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
 /* ------------------------------------------------ long-form reading */
 
 /* Prose used to sit straight on the page background. It now shares the card
@@ -1406,6 +1686,637 @@ a.hp-row:hover .hp-name {
 
   .article-byline > span + span::before {
     margin: 0 7px;
+  }
+}
+
+/* ================================================== motion, everywhere */
+
+/* One entrance for every block that appears on its own, with a short
+   stagger inside grids so a page assembles instead of popping. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.panel,
+.kv,
+.sheet,
+.form,
+.profile-head,
+.filters,
+.jump,
+.admin-grid > section,
+.admin-section,
+.summary-cell,
+.empty-rich {
+  animation: rise-in 440ms var(--ease-spring) both;
+}
+
+.summary-grid > *:nth-child(2),
+.admin-grid > *:nth-child(2) {
+  animation-delay: 55ms;
+}
+
+.summary-grid > *:nth-child(3),
+.admin-grid > *:nth-child(3) {
+  animation-delay: 110ms;
+}
+
+.summary-grid > *:nth-child(4),
+.admin-grid > *:nth-child(4) {
+  animation-delay: 165ms;
+}
+
+.admin-grid > *:nth-child(n + 5) {
+  animation-delay: 210ms;
+}
+
+/* Cards answer the pointer with a small lift, never a size change. */
+.panel,
+.admin-grid > section,
+.admin-section,
+.summary-cell {
+  transition:
+    background 170ms ease,
+    border-color 170ms ease,
+    box-shadow 220ms var(--ease-spring),
+    transform 240ms var(--ease-spring);
+}
+
+.panel:hover,
+.admin-grid > section:hover,
+.admin-section:hover {
+  border-color: var(--line-strong);
+}
+
+/* Every button presses in, and pushes any arrow it holds. */
+.btn {
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 180ms var(--ease-spring),
+    box-shadow 200ms var(--ease-spring);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -18px rgba(0, 0, 0, 1);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: none;
+}
+
+.btn svg,
+a.more svg {
+  transition: transform 220ms var(--ease-spring);
+}
+
+.btn:hover svg {
+  transform: translateX(2px);
+}
+
+a.more:hover svg {
+  transform: translateX(3px);
+}
+
+/* Inline links grow their rule instead of swapping colour alone. */
+.article a,
+.hint a,
+.empty a:not(.btn) {
+  border-bottom: 0;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  transition:
+    background-size 240ms var(--ease-spring),
+    color 140ms ease;
+}
+
+.article a:hover,
+.hint a:hover,
+.empty a:not(.btn):hover {
+  background-size: 100% 2px;
+}
+
+/* Rows take a faint wash of the section colour on hover. */
+.row-plain {
+  transition: background 160ms ease;
+}
+
+.row-plain:hover {
+  background: color-mix(in srgb, var(--area, var(--accent)) 7%, transparent);
+}
+
+.table tbody tr {
+  transition: background 160ms ease;
+}
+
+.table tr:hover td,
+.table tr:hover th {
+  background: color-mix(in srgb, var(--area, var(--accent)) 8%, transparent);
+}
+
+a.chip:hover {
+  transform: translateY(-1px);
+}
+
+a.chip {
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 180ms var(--ease-spring);
+}
+
+/* ------------------------------------------------ admin: control room */
+
+/* The control panel gets its own cool accent so it reads as a separate
+   place from the public site, not a recoloured page. */
+.admin-shell {
+  --area: #8f9cf5;
+  --area-strong: color-mix(in srgb, var(--area) 62%, #ffffff);
+  --area-soft: color-mix(in srgb, var(--area) 15%, transparent);
+  --area-line: color-mix(in srgb, var(--area) 36%, transparent);
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: clamp(20px, 2.4vw, 34px);
+  padding-top: 22px;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.admin-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.admin-nav-group + .admin-nav-group {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-nav .eyebrow {
+  padding: 3px 8px 7px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+
+.admin-nav .eyebrow::before {
+  background: var(--area);
+}
+
+.admin-nav a {
+  padding: 6px 8px;
+  border-radius: var(--r-chip);
+  font-size: 0.84375rem;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    transform 200ms var(--ease-spring);
+}
+
+.admin-nav a:hover {
+  background: var(--surface-2);
+  transform: translateX(2px);
+}
+
+.admin-nav a[aria-current="page"],
+.admin-nav a[aria-current="page"]:hover {
+  color: var(--text);
+  background: var(--area-soft);
+  box-shadow: inset 2px 0 0 var(--area);
+  transform: none;
+  animation: nav-mark-in 280ms var(--ease-spring) both;
+}
+
+.admin-nav a[aria-current="page"] svg {
+  color: var(--area-strong);
+}
+
+@keyframes nav-mark-in {
+  from {
+    opacity: 0.5;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.admin-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 14px 0 0;
+  padding: 0 4px;
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+}
+
+.admin-who strong {
+  font-weight: 550;
+  color: var(--text);
+}
+
+.admin-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.admin-bar-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 550;
+  color: var(--text-faint);
+}
+
+.admin-bar-mark > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--area);
+}
+
+.admin-bar-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.admin-head {
+  align-items: center;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+}
+
+.admin-head h1 {
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem);
+}
+
+.admin-head p {
+  max-width: 66ch;
+  font-size: 0.875rem;
+}
+
+.admin-shell .btn-primary,
+.admin-shell .btn-primary:hover {
+  background: var(--area);
+  border-color: transparent;
+  color: #15171b;
+}
+
+.admin-shell .btn-primary:hover {
+  background: color-mix(in srgb, var(--area) 86%, #ffffff);
+}
+
+/* Four cards, each one a link to the place you act. */
+.summary-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+  border: 0;
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.summary-cell {
+  display: block;
+  position: relative;
+  padding: 15px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.summary-cell:hover,
+.summary-cell:focus-visible {
+  border-color: var(--area-line);
+  background: var(--surface-2);
+  transform: translateY(-2px);
+}
+
+.summary-cell::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--area);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 260ms var(--ease-spring);
+}
+
+.summary-cell:hover::after,
+.summary-cell:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.summary-icon {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--area-soft);
+  color: var(--area);
+  transition: transform 220ms var(--ease-spring);
+}
+
+.summary-cell:hover .summary-icon {
+  color: var(--area-strong);
+  border: 0;
+  transform: translateY(-1px);
+}
+
+.summary-cell .value {
+  display: block;
+  font-size: 1.9rem;
+  line-height: 1.05;
+}
+
+.summary-cell .label {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-dim);
+}
+
+.summary-cell .go {
+  position: absolute;
+  right: 14px;
+  bottom: 15px;
+  display: inline-flex;
+  color: var(--text-faint);
+  transition:
+    color 160ms ease,
+    transform 220ms var(--ease-spring);
+}
+
+.summary-cell:hover .go {
+  color: var(--area-strong);
+  transform: translateX(3px);
+}
+
+/* Quiet row actions are controls, so they look like small buttons. */
+.row-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-chip);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 180ms var(--ease-spring);
+}
+
+.row-action:hover {
+  color: var(--text);
+  border-color: var(--area-line, var(--line-strong));
+  background: var(--surface-3);
+  transform: translateY(-1px);
+}
+
+/* Form labels in sentence case: the uppercase mono read as noise. */
+.field > span:first-child {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-dim);
+}
+
+.admin-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin: 0 0 22px;
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+}
+
+.admin-facts strong {
+  font-weight: 550;
+  color: var(--text);
+}
+
+.admin-facts a {
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--line-strong);
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.admin-facts a:hover {
+  color: var(--area-strong);
+  border-bottom-color: var(--area-line);
+}
+
+.admin-grid {
+  gap: 14px;
+}
+
+.admin-grid > section,
+.admin-section {
+  padding: 16px 18px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.admin-section {
+  margin-top: 14px;
+}
+
+.admin-grid > section > .section-head,
+.admin-section > .section-head {
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-grid > section .section-head h2::before,
+.admin-section .section-head h2::before {
+  background: var(--area);
+}
+
+/* A second heading inside one form reads as a sub-heading, not a new card. */
+.admin-grid form .section-head {
+  margin-top: 16px;
+  padding-top: 16px;
+  padding-bottom: 0;
+  margin-bottom: 4px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+
+.admin-grid form .section-head h2 {
+  font-size: 0.9375rem;
+}
+
+.admin-grid .row-plain {
+  padding: 10px 8px;
+  margin: 0 -8px;
+  border-radius: var(--r-chip);
+}
+
+.admin-shell .table-wrap {
+  border-radius: var(--r-card);
+}
+
+@media (max-width: 1180px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .admin-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .admin-shell > aside {
+    position: static;
+    top: auto;
+  }
+
+  .admin-nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    padding: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .admin-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-nav-group {
+    display: contents;
+  }
+
+  .admin-nav .eyebrow {
+    display: none;
+  }
+
+  .admin-nav a {
+    white-space: nowrap;
+    transform: none;
+  }
+
+  .admin-nav a:hover {
+    transform: none;
+  }
+
+  .admin-who {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-head {
+    align-items: flex-start;
+  }
+
+  .admin-head .head-actions {
+    width: 100%;
+  }
+
+  .admin-head .head-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .kv,
+  .sheet,
+  .form,
+  .profile-head,
+  .filters,
+  .jump,
+  .admin-grid > section,
+  .admin-section,
+  .summary-cell,
+  .empty-rich,
+  .admin-nav a[aria-current="page"] {
+    animation: none !important;
+  }
+
+  .btn:hover,
+  .summary-cell:hover,
+  .admin-nav a:hover,
+  a.chip:hover {
+    transform: none;
+  }
+
+  .btn,
+  .panel,
+  .summary-cell,
+  .admin-grid > section,
+  .admin-section,
+  .row-plain,
+  .table tbody tr,
+  a.chip,
+  .admin-nav a {
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease !important;
+  }
+
+  .summary-cell::after,
+  .summary-cell:hover::after {
+    transition: none;
   }
 }
 

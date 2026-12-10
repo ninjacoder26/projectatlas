@@ -6,6 +6,7 @@ import { registrationState, type EventRow } from "@/lib/events";
 import type { TournamentRow } from "@/lib/tournaments/service";
 import type { HackathonRow } from "@/lib/hackathons";
 import type { ProjectRow } from "@/lib/projects";
+import { Avatar } from "@/components/avatar";
 
 function dateParts(date: Date): { day: string; month: string } {
   return {
@@ -126,35 +127,58 @@ export function HackathonCard({ hackathon }: { hackathon: HackathonRow }) {
   );
 }
 
+/**
+ * A project is shown as a shelf card: cover, stage, name, line, stack, maker.
+ * Featured projects carry a flag, so the list reads as a showcase and not a
+ * table of rows.
+ */
 export function ProjectCard({ project }: { project: ProjectRow }) {
   const image = safeUrl(project.image_url);
   return (
-    <Link className="project-item" href={`/workshop/${project.slug}`}>
-      {image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="project-thumb" src={image} alt="" loading="lazy" referrerPolicy="no-referrer" />
-      ) : (
-        <span className="item-icon item-icon-workshop" aria-hidden="true">
-          <Icon name="layers" size={17} />
-        </span>
-      )}
-      <span className="event-main">
-        <span className="event-name">
-          {project.title}
-          {project.featured ? <span className="featured-tag">Featured</span> : null}
-        </span>
-        <span className="event-sub">{truncate(project.tagline, 120)}</span>
-        <span className="event-meta">
-          {titleCase(project.category)} · {titleCase(project.dev_status.replace(/_/g, " "))} ·{" "}
-          {project.creator_name}
+    <Link className="project-card" href={`/workshop/${project.slug}`}>
+      <span className="project-cover">
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="project-cover-img"
+            src={image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <span className="project-cover-art" aria-hidden="true">
+            <Icon name="layers" size={26} />
+          </span>
+        )}
+        {project.featured ? <span className="project-flag">Featured</span> : null}
+        <span className="project-stage">
+          {titleCase(project.dev_status.replace(/_/g, " "))}
         </span>
       </span>
-      <span className="project-tech">
-        {project.technologies.slice(0, 3).map((tech) => (
-          <span className="tech" key={tech}>
-            {tech}
+      <span className="project-body">
+        <span className="project-kicker">{titleCase(project.category)}</span>
+        <span className="project-name">{project.title}</span>
+        <span className="project-line">{truncate(project.tagline, 110)}</span>
+        {project.technologies.length > 0 ? (
+          <span className="project-tech">
+            {project.technologies.slice(0, 3).map((tech) => (
+              <span className="tech" key={tech}>
+                {tech}
+              </span>
+            ))}
           </span>
-        ))}
+        ) : null}
+        <span className="project-by">
+          <Avatar
+            discordId={project.creator_discord_id}
+            hash={project.creator_avatar ?? null}
+            name={project.creator_name ?? "Member"}
+            size={20}
+          />
+          <span>{project.creator_name}</span>
+        </span>
       </span>
     </Link>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
 
 /**
@@ -11,9 +12,35 @@ import { Icon } from "@/components/icons";
  * touches content that a later segment may still be hydrating.
  */
 
+const WARM_ROUTES = ["/events", "/compete", "/workshop", "/dispatch"];
+
 export function SiteChrome() {
   const [showTop, setShowTop] = useState(false);
   const topRef = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
+
+  /**
+   * Next prefetches links that are on screen. This adds the two cases it cannot
+   * see: the main sections at idle, and any internal link the pointer lands on
+   * (a tap on a phone never hovers first).
+   */
+  useEffect(() => {
+    const prefetch = (href: string) => {
+      if (!href.startsWith("/") || href.startsWith("//")) return;
+      router.prefetch(href);
+    };
+    const timer = window.setTimeout(() => WARM_ROUTES.forEach(prefetch), 900);
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      const anchor = target?.closest?.('a[href^="/"]');
+      if (anchor) prefetch(anchor.getAttribute("href") ?? "");
+    };
+    document.addEventListener("pointerdown", onPointerDown, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [router]);
 
   useEffect(() => {
     let frame = 0;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { getViewer } from "@/lib/auth/viewer";
 import { unreadNotificationCount } from "@/lib/notifications";
 import { displayName } from "@/lib/format";
@@ -13,9 +14,8 @@ export const LINKS: NavLink[] = [
   { href: "/workshop", label: "Workshop" },
 ];
 
-export async function SiteHeader() {
-  const viewer = await getViewer();
-  const unread = viewer ? await unreadNotificationCount(viewer.member.discord_id) : 0;
+/** The parts that never depend on who is signed in. */
+function HeaderFrame({ side }: { side: ReactNode }) {
   return (
     <header className="site-header">
       <div className="shell">
@@ -26,7 +26,36 @@ export async function SiteHeader() {
           Atlas <span>One</span>
         </Link>
         <SiteNav links={LINKS} />
-        <div className="header-side">
+        <div className="header-side">{side}</div>
+      </div>
+    </header>
+  );
+}
+
+/**
+ * Shown while the viewer is read, so the page shell is never held back by the
+ * session and notification queries. Same height, so nothing moves on swap.
+ */
+export function SiteHeaderFallback() {
+  return (
+    <HeaderFrame
+      side={
+        <>
+          <span className="header-account-placeholder" aria-hidden="true" />
+          <MobileMenu links={LINKS} signedIn={false} />
+        </>
+      }
+    />
+  );
+}
+
+export async function SiteHeader() {
+  const viewer = await getViewer();
+  const unread = viewer ? await unreadNotificationCount(viewer.member.discord_id) : 0;
+  return (
+    <HeaderFrame
+      side={
+        <>
           {viewer ? (
             <>
               {viewer.isStaff ? (
@@ -59,8 +88,8 @@ export async function SiteHeader() {
             </Link>
           )}
           <MobileMenu links={LINKS} signedIn={Boolean(viewer)} />
-        </div>
-      </div>
-    </header>
+        </>
+      }
+    />
   );
 }

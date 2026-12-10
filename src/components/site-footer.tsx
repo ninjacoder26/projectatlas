@@ -1,5 +1,15 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { getSettings } from "@/lib/settings";
+import { getViewer } from "@/lib/auth/viewer";
+
+/** Reads its own data, so the page shell can stream before it is ready. */
+export async function SiteFooterLive() {
+  const [settings, viewer] = await Promise.all([getSettings(), getViewer()]);
+  return (
+    <SiteFooter communityUrl={settings.community_discord_url} signedIn={Boolean(viewer)} />
+  );
+}
 
 export function SiteFooter({
   communityUrl,

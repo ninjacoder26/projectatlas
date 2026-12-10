@@ -56,17 +56,18 @@ const PILLARS: Array<{
 ];
 
 export default async function HomePage() {
-  const settings = await getSettings();
-  const [announcements, events, tournaments, featured, recent, hackathons] = await Promise.all([
+  const [settings, announcements, events, tournaments, projectRows, hackathons] = await Promise.all([
+    getSettings(),
     listAnnouncements({ limit: 2 }),
     listEvents({ limit: 4 }),
     listTournaments({ limit: 3 }),
-    listProjects({ statuses: ["approved"], featuredOnly: true, limit: 3 }),
-    listProjects({ statuses: ["approved"], limit: 3 }),
+    // One read for both the featured and the newest projects: featured sorts first.
+    listProjects({ statuses: ["approved"], limit: 6 }),
     listHackathons({ limit: 2 }),
   ]);
 
-  const projects = featured.length > 0 ? featured : recent;
+  const featured = projectRows.filter((project) => project.featured).slice(0, 3);
+  const projects = featured.length > 0 ? featured : projectRows.slice(0, 3);
   const openHackathons = hackathons.filter((item) =>
     ["registration", "active", "judging"].includes(item.status),
   );
