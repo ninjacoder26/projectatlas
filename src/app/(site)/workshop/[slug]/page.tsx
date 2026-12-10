@@ -10,7 +10,6 @@ import { Markdown } from "@/lib/markdown";
 import { SubmitButton } from "@/components/submit-button";
 import { Avatar, DefinitionList, Notice, StatusText } from "@/components/ui";
 import { BackLink } from "@/components/back-link";
-import { Icon } from "@/components/icons";
 
 export async function generateMetadata({
   params,
@@ -40,7 +39,6 @@ export default async function ProjectPage({
 
   const repo = safeUrl(project.repo_url);
   const demo = safeUrl(project.demo_url);
-  const image = safeUrl(project.image_url);
   const stage = titleCase(project.dev_status.replace(/_/g, " "));
   const category = titleCase(project.category);
 
@@ -50,17 +48,6 @@ export default async function ProjectPage({
       <div className="split split-project">
         <div>
           <article className="sheet project-sheet">
-            <div className={image ? "project-hero" : "project-hero is-empty"}>
-              {image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img className="project-hero-img" src={image} alt={`${project.title} preview`} />
-              ) : (
-                <span className="project-hero-art" aria-hidden="true">
-                  <Icon name="layers" size={30} />
-                </span>
-              )}
-            </div>
-
             <header className="detail-head">
               <div className="eyebrow">
                 {category} · {stage}
@@ -68,6 +55,15 @@ export default async function ProjectPage({
               </div>
               <h1 className="detail-title">{project.title}</h1>
               <p className="detail-lede">{project.tagline}</p>
+              {project.technologies.length > 0 ? (
+                <div className="chips" style={{ marginTop: 16 }}>
+                  {project.technologies.map((tech) => (
+                    <span className="chip" key={tech}>
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
               <div className="detail-meta">
                 <span className="person">
                   <Avatar
@@ -119,20 +115,6 @@ export default async function ProjectPage({
                 { term: "Added", value: formatFullDate(project.created_at) },
               ]}
             />
-            {project.technologies.length > 0 ? (
-              <>
-                <span className="label" style={{ display: "block", margin: "16px 0 8px" }}>
-                  Built with
-                </span>
-                <div className="chips">
-                  {project.technologies.map((tech) => (
-                    <span className="chip" key={tech}>
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </>
-            ) : null}
           </div>
 
           {repo || demo || isCreator || isReviewer ? (

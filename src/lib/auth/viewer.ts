@@ -2,11 +2,12 @@ import "server-only";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { readSession } from "@/lib/auth/session";
+import { readSessionMember } from "@/lib/auth/session";
 import { getMemberByDiscordId, type MemberRow } from "@/lib/members";
 import { membershipIsStale, roleKeysFor, verifyMembership } from "@/lib/roles";
 import {
   can,
+  isRoleKey,
   isStaff,
   permissionsForRoles,
   type Permission,
@@ -34,10 +35,11 @@ export type Viewer = {
  * "not in the guild" downgrades immediately.
  */
 export const getViewer = cache(async (): Promise<Viewer | null> => {
-  const session = await readSession();
+  // One query returns the session, the member row and the role keys together.
+  const session = await readSessionMember();
   if (!session) return null;
-  let member = await getMemberByDiscordId(session.discord_id);
-  if (!member) return null;
+  let member = session.member;
+  let roles = session.roleKeys.filter(isRoleKey);
 
   let membershipVerified = Boolean(member.guild_checked_at);
   const env = getEnv();
@@ -47,10 +49,11 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     membershipVerified = result.verified;
     if (result.verified) {
       member = (await getMemberByDiscordId(member.discord_id)) ?? member;
+      // The re-check may have granted or removed Discord-sourced roles.
+      roles = await roleKeysFor(member.discord_id);
     }
   }
 
-  const roles = await roleKeysFor(member.discord_id);
   const permissions = permissionsForRoles(roles);
   return {
     member,

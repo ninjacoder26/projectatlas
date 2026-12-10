@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { query, queryOne, execute } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import { hashToken, randomToken } from "@/lib/auth/crypto";
+import { MEMBER_COLUMNS, type MemberRow } from "@/lib/members";
 
 /**
  * Sessions are server-side rows. The cookie carries an opaque token; the
@@ -49,6 +50,34 @@ export async function readSession(): Promise<SessionRow | null> {
     [hashToken(token)],
   );
   return row;
+}
+
+/**
+ * Reads the session, the member and their roles in one round trip. This is the
+ * hot path for every signed-in page, so it does not make three trips.
+ */
+export async function readSessionMember(): Promise<{
+  member: MemberRow;
+  roleKeys: string[];
+} | null> {
+  const store = await cookies();
+  const token = store.get(COOKIE_NAME)?.value;
+  if (!token) return null;
+  const columns = MEMBER_COLUMNS.split(",")
+    .map((column) => `m.${column.trim()}`)
+    .join(", ");
+  const row = await queryOne<MemberRow & { role_keys: string[] | null }>(
+    `select ${columns},
+       coalesce(array_agg(distinct mr.role_key) filter (where mr.role_key is not null), '{}') as role_keys
+     from sessions s
+     join members m on m.discord_id = s.discord_id
+     left join member_roles mr on mr.discord_id = m.discord_id
+     where s.id = $1 and s.expires_at > now()
+     group by m.id`,
+    [hashToken(token)],
+  );
+  if (!row) return null;
+  return { member: row, roleKeys: row.role_keys ?? [] };
 }
 
 export async function destroySession(): Promise<void> {

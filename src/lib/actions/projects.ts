@@ -21,10 +21,15 @@ import {
   type DevStatus,
   type ProjectCategory,
   type ProjectInput,
+  type ProjectRow,
 } from "@/lib/projects";
 import { createReport } from "@/lib/reports";
 
-function projectInput(form: FormData, submit: boolean): ProjectInput {
+function projectInput(
+  form: FormData,
+  submit: boolean,
+  current?: ProjectRow | null,
+): ProjectInput {
   const category = text(form, "category", 20) as ProjectCategory;
   const devStatus = text(form, "dev_status", 20) as DevStatus;
   return {
@@ -36,7 +41,9 @@ function projectInput(form: FormData, submit: boolean): ProjectInput {
     technologies: splitList(form.get("technologies")),
     repo_url: urlOrNull(form, "repo_url"),
     demo_url: urlOrNull(form, "demo_url"),
-    image_url: urlOrNull(form, "image_url"),
+    // Workshop cards carry no picture. The stored value is kept, not reset,
+    // so nothing is lost for projects that once had one.
+    image_url: urlOrNull(form, "image_url") ?? current?.image_url ?? null,
     contributors: splitList(form.get("contributors")),
     submit,
   };
@@ -74,7 +81,7 @@ export async function updateProjectAction(form: FormData): Promise<never> {
     const viewer = await requireActionViewer();
     const current = await getProjectBySlug(currentSlug);
     if (!current || current.id !== id) throw new ActionError("That project no longer exists.");
-    const input = projectInput(form, bool(form, "submit"));
+    const input = projectInput(form, bool(form, "submit"), current);
     if (input.title.length < 2) throw new ActionError("Give the project a title.");
     const updated = await updateProject(id, input, {
       discordId: viewer.member.discord_id,

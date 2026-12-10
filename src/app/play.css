@@ -1262,15 +1262,36 @@ a.hp-row:hover .hp-name {
   position: relative;
   display: flex;
   flex-direction: column;
+  gap: 5px;
+  padding: 16px 18px 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-card);
-  background: var(--surface);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--wrk) 7%, transparent), transparent 46%),
+    var(--surface);
   overflow: hidden;
   transition:
     transform 260ms var(--ease-spring),
     border-color 180ms ease,
     background 180ms ease,
     box-shadow 240ms var(--ease-spring);
+}
+
+/* A bar that grows on the leading edge, the same signal every list uses. */
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--wrk);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 240ms var(--ease-spring);
+}
+
+.project-card:hover::before,
+.project-card:focus-visible::before {
+  transform: scaleY(1);
 }
 
 .project-card:hover,
@@ -1281,80 +1302,76 @@ a.hp-row:hover .hp-name {
   box-shadow: 0 20px 38px -28px rgba(0, 0, 0, 1);
 }
 
-.project-cover {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
-  border-bottom: 1px solid var(--line);
-  background:
-    radial-gradient(120% 120% at 18% 0%, color-mix(in srgb, var(--wrk) 22%, transparent), transparent 72%),
-    linear-gradient(160deg, color-mix(in srgb, var(--wrk) 8%, transparent), transparent 58%),
-    var(--bg-deep);
-  overflow: hidden;
+/* A faint mark in the corner gives the card weight without a picture. */
+.project-mark {
+  position: absolute;
+  right: -8px;
+  bottom: 30px;
+  color: color-mix(in srgb, var(--wrk) 9%, transparent);
+  pointer-events: none;
+  transition:
+    color 240ms ease,
+    transform 320ms var(--ease-spring);
 }
 
-.project-cover-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 600ms var(--ease-spring);
+.project-card:hover .project-mark {
+  color: color-mix(in srgb, var(--wrk) 15%, transparent);
+  transform: translateY(-2px);
 }
 
-.project-card:hover .project-cover-img {
-  transform: scale(1.05);
+.project-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
 }
 
-.project-cover-art {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  border: 1px solid color-mix(in srgb, var(--wrk) 34%, transparent);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--wrk) 14%, transparent);
-  color: color-mix(in srgb, var(--wrk) 76%, #ffffff);
+.project-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .project-flag,
 .project-stage {
-  position: absolute;
-  top: 10px;
   display: inline-flex;
   align-items: center;
-  height: 22px;
-  padding: 0 8px;
+  height: 20px;
+  padding: 0 7px;
   border-radius: 5px;
   font-size: 0.6875rem;
   font-weight: 550;
+  white-space: nowrap;
 }
 
 .project-flag {
-  left: 10px;
   background: var(--wrk);
   color: #15171b;
 }
 
 .project-stage {
-  right: 10px;
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg-deep) 82%, transparent);
-  color: var(--text);
-}
-
-.project-body {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 14px 16px 16px;
+  color: var(--text-dim);
 }
 
 .project-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--wrk) 72%, #ffffff);
+  color: color-mix(in srgb, var(--wrk) 74%, #ffffff);
+}
+
+.project-kicker::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--wrk);
 }
 
 .project-name {
@@ -1379,57 +1396,30 @@ a.hp-row:hover .hp-name {
 }
 
 .project-by {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 7px;
-  margin-top: 8px;
-  padding-top: 10px;
+  margin-top: auto;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
   font-size: 0.8125rem;
   color: var(--text-faint);
 }
 
-/* The cover on the project page itself. */
-.project-hero {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 16 / 7;
-  max-height: 340px;
-  margin-bottom: 22px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-control);
-  background:
-    radial-gradient(120% 120% at 22% 0%, color-mix(in srgb, var(--wrk) 20%, transparent), transparent 72%),
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--wrk) 5%, transparent) 0 1px,
-      transparent 1px 16px
-    ),
-    var(--bg-deep);
-  overflow: hidden;
+.project-by svg {
+  margin-left: auto;
+  color: var(--text-faint);
+  transition:
+    color 160ms ease,
+    transform 220ms var(--ease-spring);
 }
 
-.project-hero.is-empty {
-  aspect-ratio: 16 / 5;
-}
-
-.project-hero-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.project-hero-art {
-  display: grid;
-  place-items: center;
-  width: 66px;
-  height: 66px;
-  border: 1px solid color-mix(in srgb, var(--wrk) 34%, transparent);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--wrk) 13%, transparent);
+.project-card:hover .project-by svg {
   color: color-mix(in srgb, var(--wrk) 76%, #ffffff);
+  transform: translateX(3px);
 }
+
+
 
 /* One card, one box: a fact list inside a panel drops its own frame. */
 .panel .kv {
@@ -1502,14 +1492,6 @@ body:has(.site-header) .error-foot {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .project-hero {
-    aspect-ratio: 16 / 9;
-    margin-bottom: 18px;
-  }
-
-  .project-hero.is-empty {
-    aspect-ratio: 16 / 6;
-  }
 }
 
 /* A slot for the account circle while the session is read. */

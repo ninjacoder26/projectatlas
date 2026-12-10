@@ -109,16 +109,6 @@ export function ProjectForm({
           />
         </label>
         <label className="field span-2">
-          <span>Screenshot URL</span>
-          <input
-            className="input"
-            name="image_url"
-            type="url"
-            defaultValue={project?.image_url ?? ""}
-            placeholder="https://... (optional)"
-          />
-        </label>
-        <label className="field span-2">
           <span>Contributors</span>
           <input
             className="input"

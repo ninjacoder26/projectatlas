@@ -2,8 +2,9 @@ import { Pool, type PoolClient, type QueryResultRow } from "pg";
 import { getEnv } from "@/lib/env";
 
 /**
- * A single pool per process, capped at 3 clients: the Supabase pooler limits
- * how many connections one deployment may hold open.
+ * A single pool per process. Six clients lets a page with several panels read
+ * them all at once instead of in two waves; the Supabase pooler is built to
+ * share a much larger number between deployments.
  */
 
 type GlobalWithPool = typeof globalThis & { __atlashubPool?: Pool };
@@ -17,7 +18,7 @@ function createPool(): Pool {
   }
   const pool = new Pool({
     connectionString: env.databaseUrl,
-    max: 3,
+    max: 6,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
     application_name: "atlashub",
@@ -35,6 +36,16 @@ export function getPool(): Pool {
     holder.__atlashubPool = createPool();
   }
   return holder.__atlashubPool;
+}
+
+/**
+ * Opens the pool's connections once, at boot, so the first visitor does not
+ * pay for the TLS handshake to the database. Failure is not fatal: the next
+ * query opens a connection as usual.
+ */
+export async function warmPool(): Promise<void> {
+  const pool = getPool();
+  await Promise.allSettled(Array.from({ length: 6 }, () => pool.query("select 1")));
 }
 
 export async function query<T extends QueryResultRow>(

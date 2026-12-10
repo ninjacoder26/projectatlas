@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { query, execute } from "@/lib/db";
 
 /** Platform settings live in `platform_settings` as typed JSON values. */
@@ -40,7 +41,18 @@ function coerce<K extends SettingsKey>(key: K, value: unknown): Settings[K] {
   return (typeof value === "string" ? value : fallback) as Settings[K];
 }
 
-export async function getSettings(): Promise<Settings> {
+/**
+ * Read once per request for the layout, the footer and the page. The result
+ * also stays in memory for a few seconds, so a run of page views does not
+ * repeat the same read; saving settings clears it at once.
+ */
+const SETTINGS_CACHE_MS = 20_000;
+let settingsCache: { at: number; value: Settings } | null = null;
+
+export const getSettings = cache(async (): Promise<Settings> => {
+  if (settingsCache && Date.now() - settingsCache.at < SETTINGS_CACHE_MS) {
+    return settingsCache.value;
+  }
   const rows = await query<{ key: string; value: unknown }>(
     `select key, value from platform_settings`,
   );
@@ -51,8 +63,9 @@ export async function getSettings(): Promise<Settings> {
       (merged as Record<string, unknown>)[key] = coerce(key, row.value);
     }
   }
+  settingsCache = { at: Date.now(), value: merged };
   return merged;
-}
+});
 
 export async function updateSettings(
   actorDiscordId: string,
@@ -68,5 +81,6 @@ export async function updateSettings(
       [key, JSON.stringify(value), actorDiscordId],
     );
   }
+  settingsCache = null;
   return getSettings();
 }

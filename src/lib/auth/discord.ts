@@ -124,16 +124,31 @@ export async function fetchGuildMember(
   }
 }
 
+/**
+ * The role list changes rarely, so it is held in memory for a few minutes.
+ * Admin pages that show Discord roles then open without waiting on Discord.
+ */
+const ROLE_CACHE_MS = 5 * 60 * 1000;
+let roleCache: { at: number; roles: DiscordGuildRole[] | null } | null = null;
+
 export async function fetchGuildRoles(): Promise<DiscordGuildRole[] | null> {
+  if (roleCache && Date.now() - roleCache.at < ROLE_CACHE_MS) return roleCache.roles;
   const env = getEnv();
-  if (!env.discordBotToken || !env.discordGuildId) return null;
+  if (!env.discordBotToken || !env.discordGuildId) {
+    roleCache = { at: Date.now(), roles: null };
+    return null;
+  }
   try {
     const response = await discordFetch(`/guilds/${env.discordGuildId}/roles`, {
       token: env.discordBotToken,
     });
     if (!response.ok) return null;
     const roles = (await response.json()) as DiscordGuildRole[];
-    return roles.filter((role) => role.id !== env.discordGuildId).sort((a, b) => b.position - a.position);
+    const sorted = roles
+      .filter((role) => role.id !== env.discordGuildId)
+      .sort((a, b) => b.position - a.position);
+    roleCache = { at: Date.now(), roles: sorted };
+    return sorted;
   } catch {
     return null;
   }
