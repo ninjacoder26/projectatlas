@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { TimeLeft } from "@/components/time-left";
-import { formatDayMonth, formatTime, pluralize, titleCase, truncate } from "@/lib/format";
+import { formatDayMonth, formatTime, pluralize, titleCase } from "@/lib/format";
 import { registrationState, type EventRow } from "@/lib/events";
 import type { TournamentRow } from "@/lib/tournaments/service";
 import type { HackathonRow } from "@/lib/hackathons";
@@ -42,7 +42,7 @@ export function EventCard({ event }: { event: EventRow }) {
       </span>
       <span className="event-main">
         <span className="event-name">{event.title}</span>
-        {event.summary ? <span className="event-sub">{truncate(event.summary, 130)}</span> : null}
+        {event.summary ? <span className="event-sub">{event.summary}</span> : null}
         <span className="event-meta">
           {formatDayMonth(event.starts_at)} · {formatTime(event.starts_at)} UTC · {event.location}
           {event.capacity
@@ -147,7 +147,7 @@ export function ProjectCard({ project }: { project: ProjectRow }) {
         </span>
       </span>
       <span className="project-name">{project.title}</span>
-      <span className="project-line">{truncate(project.tagline, 118)}</span>
+      <span className="project-line">{project.tagline}</span>
       {project.technologies.length > 0 ? (
         <span className="project-tech">
           {project.technologies.slice(0, 3).map((tech) => (

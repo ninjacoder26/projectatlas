@@ -66,6 +66,32 @@ export function Section({
   );
 }
 
+/**
+ * The other sections of the site, as buttons. It closes a short page so the
+ * reader has somewhere to go instead of a long empty tail.
+ */
+export function ExploreMore({ current }: { current: string }) {
+  const links = [
+    { href: "/events", label: "Events" },
+    { href: "/compete", label: "Compete" },
+    { href: "/workshop", label: "Workshop" },
+    { href: "/dispatch", label: "Dispatch" },
+  ].filter((link) => link.href !== current);
+  return (
+    <nav className="explore" aria-label="Keep exploring">
+      <span className="explore-label">Keep exploring</span>
+      <span className="explore-links">
+        {links.map((link) => (
+          <Link className="btn btn-sm" href={link.href} key={link.href}>
+            {link.label}
+            <Icon name="arrow-right" size={13} />
+          </Link>
+        ))}
+      </span>
+    </nav>
+  );
+}
+
 export function Notice({ notice, error }: { notice?: string; error?: string }) {
   if (error) {
     return (

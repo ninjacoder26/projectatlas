@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { listEvents } from "@/lib/events";
 import { EventCard } from "@/components/showcase";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { EmptyState, ExploreMore, PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Events" };
 
@@ -43,6 +43,8 @@ export default async function EventsPage() {
           ))}
         </div>
       )}
+
+      <ExploreMore current="/events" />
     </div>
   );
 }

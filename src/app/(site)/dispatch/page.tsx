@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { listAnnouncements, ANNOUNCEMENT_CATEGORIES, type AnnouncementCategory } from "@/lib/dispatch";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { EmptyState, ExploreMore, PageHeader } from "@/components/ui";
 import { formatDayMonth, titleCase } from "@/lib/format";
 import { FilterNav } from "@/components/filter-nav";
 
@@ -72,6 +72,8 @@ export default async function DispatchPage({
           ))}
         </div>
       )}
+
+      <ExploreMore current="/dispatch" />
     </div>
   );
 }

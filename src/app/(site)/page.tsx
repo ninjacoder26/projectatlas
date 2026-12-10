@@ -7,6 +7,7 @@ import { listTournaments } from "@/lib/tournaments/service";
 import { getSettings } from "@/lib/settings";
 import { formatDayMonth, formatTime, pluralize, titleCase, truncate } from "@/lib/format";
 import { ActionLink, Section } from "@/components/ui";
+import { ProjectCard } from "@/components/showcase";
 import { Icon, type IconName } from "@/components/icons";
 
 type AgendaItem = {
@@ -305,24 +306,10 @@ export default async function HomePage() {
             linkLabel="All projects"
             className="reveal"
           >
-            <div className="rows stagger">
+            {/* The same card as the Workshop shelf, so the two agree. */}
+            <div className="project-list">
               {projects.map((project) => (
-                <Link className="row row-2col" href={`/workshop/${project.slug}`} key={project.id}>
-                  <div>
-                    <div className="row-title">{project.title}</div>
-                    <div className="row-sub">{project.tagline}</div>
-                    {project.technologies.length > 0 ? (
-                      <div className="chips" style={{ marginTop: 9 }}>
-                        {project.technologies.slice(0, 4).map((tech) => (
-                          <span className="chip" key={tech}>
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                  <div className="row-side">{project.creator_name}</div>
-                </Link>
+                <ProjectCard project={project} key={project.id} />
               ))}
             </div>
           </Section>

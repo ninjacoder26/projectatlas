@@ -131,7 +131,7 @@ export default async function AdminSettingsPage({
           </form>
         </section>
 
-        <section>
+        <section className="admin-sticky">
           <div className="section-head">
             <h2>Connection</h2>
             <StatusText tone={health.reachable ? "open" : "closed"}>
@@ -159,10 +159,15 @@ export default async function AdminSettingsPage({
             {pending} queued or failed {pending === 1 ? "post" : "posts"}.
           </p>
 
-          <div className="section-head" style={{ marginTop: 30 }}>
-            <h2>Recent deliveries</h2>
-          </div>
-          {deliveries.length === 0 ? (
+        </section>
+      </div>
+
+      <section className="admin-section admin-log-rule">
+        <div className="section-head">
+          <h2>Recent deliveries</h2>
+          <span className="more">{deliveries.length}</span>
+        </div>
+        {deliveries.length === 0 ? (
             <p className="hint">
               Nothing queued. Publishing an announcement or opening a tournament creates a delivery once a
               channel is configured.
@@ -209,13 +214,16 @@ export default async function AdminSettingsPage({
               </table>
             </div>
           )}
+      </section>
 
-          <div className="section-head" style={{ marginTop: 30 }}>
-            <h2>Integration log</h2>
-          </div>
-          {events.length === 0 ? (
-            <p className="hint">No integration calls yet.</p>
-          ) : (
+      <section className="admin-section">
+        <div className="section-head">
+          <h2>Integration log</h2>
+          <span className="more">{events.length}</span>
+        </div>
+        {events.length === 0 ? (
+          <p className="hint">No integration calls yet.</p>
+        ) : (
             <div className="table-wrap">
               <table className="table">
                 <thead>
@@ -238,12 +246,11 @@ export default async function AdminSettingsPage({
                       </td>
                     </tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      </div>
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

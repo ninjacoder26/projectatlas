@@ -2349,3 +2349,446 @@ a.chip {
     transition: none;
   }
 }
+
+/* ================================================== layout and reading */
+/* A last pass over space, size and reach. Nothing here changes a control:
+   it sets the rhythm between blocks, makes small text readable and keeps
+   every link and button easy to see and easy to press. */
+
+:root {
+  /* One gap between sections, a little tighter than before. */
+  --gap-section: 34px;
+  /* Text that carries information is not smaller than this. */
+  --text-faint: #99a1ac;
+  --text-dim: #b3b9c2;
+}
+
+/* ------------------------------------------------ hero: no empty band */
+
+.hero {
+  padding-block: clamp(28px, 3.6vw, 48px) clamp(26px, 3vw, 40px);
+}
+
+/* The panel fills its column, so the space beside it is card, not void. */
+.hero-inner {
+  align-items: stretch;
+  gap: clamp(24px, 3.2vw, 44px);
+}
+
+.hero-panel {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+.hero-panel .hp-list {
+  flex: 1 1 auto;
+}
+
+.hero-meta {
+  margin-top: 18px;
+  font-size: 0.8125rem;
+}
+
+.hero-title {
+  max-width: 20ch;
+}
+
+/* The panel footer link is an action, so it looks like one. */
+.hp-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-chip);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.hp-foot a:hover {
+  background: var(--surface-3);
+  border-color: var(--area-line, var(--line-strong));
+  color: var(--text);
+}
+
+.hp-foot a svg {
+  color: var(--wrk);
+}
+
+/* ------------------------------------------------------ home and pages */
+
+/* Two columns of equal weight read as a pair, not as a wide and a narrow. */
+.home-body {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 30px);
+  margin-top: 30px;
+}
+
+.page {
+  padding-block: clamp(24px, 3vw, 38px) clamp(34px, 4vw, 56px);
+}
+
+.page-head {
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+}
+
+.page-head .lede {
+  max-width: 62ch;
+}
+
+/* The footer follows the page, it does not float below a second gap. */
+.site-footer {
+  margin-top: clamp(30px, 4vw, 52px);
+}
+
+/* -------------------------------------------- keep exploring: buttons */
+
+.explore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: clamp(26px, 3vw, 40px);
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.explore-label {
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+}
+
+.explore-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.explore .btn {
+  color: var(--text);
+}
+
+.explore .btn svg {
+  color: var(--area, var(--accent));
+}
+
+/* ------------------------------------------------- readable text sizes */
+
+.nav a,
+.header-link {
+  font-size: 0.84375rem;
+}
+
+.nav a {
+  padding: 8px 11px;
+}
+
+.header-link {
+  height: 34px;
+}
+
+.hint,
+.empty-text,
+.event-sub {
+  font-size: 0.875rem;
+}
+
+.event-meta,
+.row-when,
+.hp-when {
+  font-size: 0.78rem;
+}
+
+.hp-meta,
+.hp-foot,
+.tech,
+.project-stage,
+.project-flag,
+.label,
+a.more {
+  font-size: 0.75rem;
+}
+
+.filters .chip,
+.jump .chip {
+  height: 32px;
+  font-size: 0.8125rem;
+}
+
+/* An empty state uses the full column, like the list it stands in for. */
+.empty-rich {
+  max-width: none;
+}
+
+.empty-text {
+  max-width: 74ch;
+}
+
+/* ------------------------------------------------- visible and pressable */
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--area, var(--accent)) 78%, #ffffff);
+  outline-offset: 2px;
+  border-radius: var(--r-chip);
+}
+
+/* Inside a clipped list the ring moves in, so it is never cut off. */
+.rows a:focus-visible,
+.event-list a:focus-visible,
+.project-list a:focus-visible,
+.hp-list a:focus-visible,
+.filters a:focus-visible {
+  outline-offset: -3px;
+}
+
+.btn {
+  min-height: 38px;
+}
+
+a.more {
+  height: 32px;
+}
+
+.to-top {
+  width: 44px;
+  height: 44px;
+}
+
+@media (pointer: coarse) {
+  .btn,
+  a.more,
+  .header-link,
+  .nav a,
+  .hp-foot a,
+  .filters .chip,
+  .jump .chip {
+    min-height: 44px;
+  }
+}
+
+/* -------------------------------------------------------------- mobile */
+
+@media (max-width: 960px) {
+  .home-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .hero {
+    padding-block: 22px 26px;
+  }
+
+  .hero-inner {
+    gap: 20px;
+  }
+
+  .hero-title {
+    margin-top: 12px;
+    font-size: clamp(1.95rem, 1.5rem + 3.6vw, 2.5rem);
+  }
+
+  .hero-lede {
+    margin-top: 12px;
+    font-size: 1rem;
+  }
+
+  .hero .eyebrow {
+    font-size: 0.78rem;
+  }
+
+  .pillars {
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .section {
+    margin-top: 28px;
+  }
+
+  .page {
+    padding-block: 20px 34px;
+  }
+
+  .footer-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: start;
+    gap: 22px 30px;
+  }
+
+  .explore {
+    gap: 8px 14px;
+  }
+
+  .explore-links {
+    width: 100%;
+  }
+
+  .explore-links .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/* -------------------------------------------------------- two-line copy */
+/* A summary ends at two full lines on a soft fade, never in the middle of
+   a word. The full text is on the page the card opens. */
+.event-sub,
+.project-line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  text-overflow: clip;
+  max-width: 76ch;
+}
+
+/* On a desktop the hero panel is taller than a short list, so the list sits
+   centred in it instead of hugging the top. */
+@media (min-width: 861px) {
+  .hero-panel .hp-list {
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* ------------------------------------------------- admin: tidy boxes */
+/* Cards keep their own height, controls line up in a row, and a long value
+   wraps instead of running under the button beside it. */
+
+.admin-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.admin-grid > section {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+/* A card that holds a table or a long list takes the full width. */
+.admin-grid > section:has(.table-wrap) {
+  flex-basis: 100%;
+}
+
+.admin-grid > section > .section-head + *,
+.admin-section > .section-head + * {
+  margin-top: 10px;
+}
+
+/* One row: the text gets the space, the form wraps under it if it must. */
+.admin-grid .row-plain {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.admin-grid .row-plain > :first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.admin-grid .row-plain .hint {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.admin-grid .inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Inputs and selects share one height, so their labels sit on one line. */
+.admin-shell .input,
+.admin-shell .select {
+  height: 36px;
+  padding-block: 0;
+}
+
+.admin-shell .form-grid {
+  align-items: start;
+}
+
+.admin-shell .field > span:first-child {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.admin-shell .field .hint {
+  margin-top: 6px;
+}
+
+/* Table text starts at the top; an action stays on its own line. */
+.admin-shell .table td,
+.admin-shell .table th {
+  vertical-align: top;
+}
+
+.admin-shell .table td {
+  line-height: 1.45;
+}
+
+.admin-shell .table .actions-cell {
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
+}
+
+/* The settings page puts its logs under the two form cards, full width. */
+.admin-log-rule {
+  margin-top: 22px;
+}
+
+@media (max-width: 900px) {
+  .admin-grid > section {
+    flex-basis: 100%;
+  }
+}
+
+/* A short card beside a long form stays in view while the form scrolls. */
+.admin-sticky {
+  position: sticky;
+  top: calc(var(--header) + 14px);
+}
+
+@media (max-width: 900px) {
+  .admin-sticky {
+    position: static;
+    top: auto;
+  }
+}
+
+/* On a phone the admin rail is a strip that scrolls sideways. The soft edge
+   shows that more links follow, instead of a word cut in half. */
+@media (max-width: 980px) {
+  .admin-nav {
+    padding-right: 26px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+  }
+}

@@ -5,7 +5,8 @@ import { listResources, RESOURCE_CATEGORIES } from "@/lib/resources";
 import { getEnv } from "@/lib/env";
 import { getViewer } from "@/lib/auth/viewer";
 import { ProjectCard } from "@/components/showcase";
-import { EmptyState, PageHeader, Section } from "@/components/ui";
+import { EmptyState, ExploreMore, PageHeader, Section } from "@/components/ui";
+import { getSettings } from "@/lib/settings";
 import { titleCase } from "@/lib/format";
 import { Markdown } from "@/lib/markdown";
 import { FilterNav } from "@/components/filter-nav";
@@ -29,10 +30,11 @@ export default async function WorkshopPage({
   const category = PROJECT_CATEGORIES.includes(params.category as ProjectCategory)
     ? (params.category as ProjectCategory)
     : null;
-  const [projects, viewer, resources] = await Promise.all([
+  const [projects, viewer, resources, settings] = await Promise.all([
     listProjects({ category, limit: 60 }),
     getViewer(),
     listResources(),
+    getSettings(),
   ]);
   const canSubmit = viewer?.isMember;
   const guildId = getEnv().discordGuildId;
@@ -102,12 +104,22 @@ export default async function WorkshopPage({
 
       <Section title="Resources" id="resources">
         {resourceGroups.length === 0 ? (
-          <EmptyState title="No resources saved yet" icon="book">
-            Guides and tools appear here once the team adds them. Until then, ask in the{" "}
-            <a className="link-accent" href="https://discord.com" rel="noreferrer noopener" target="_blank">
-              Discord server
-            </a>
-            .
+          <EmptyState
+            title="No resources saved yet"
+            icon="book"
+            action={
+              <a
+                className="btn btn-sm"
+                href={settings.community_discord_url || "https://discord.com"}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                Open Discord
+              </a>
+            }
+          >
+            Guides and tools appear here once the team adds them. Until then, ask the
+            community on Discord.
           </EmptyState>
         ) : (
           <div className="stack" style={{ gap: 30 }}>
@@ -161,6 +173,8 @@ export default async function WorkshopPage({
           </div>
         )}
       </Section>
+
+      <ExploreMore current="/workshop" />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { listTournaments } from "@/lib/tournaments/service";
 import { listHackathons } from "@/lib/hackathons";
 import { HackathonCard, TournamentCard } from "@/components/showcase";
-import { EmptyState, PageHeader, Section } from "@/components/ui";
+import { EmptyState, ExploreMore, PageHeader, Section } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Compete" };
 
@@ -79,7 +79,15 @@ export default async function CompetePage() {
 
       <Section title="Hackathons" id="hackathons">
         {running.length === 0 ? (
-          <EmptyState title="No hackathon is open" icon="spark">
+          <EmptyState
+            title="No hackathon is open"
+            icon="spark"
+            action={
+              <Link className="btn btn-primary" href="/dispatch">
+                Read Dispatch
+              </Link>
+            }
+          >
             A hackathon page lists the theme, deadline, rules and judging criteria. Nothing is open
             right now. New ones are announced in Dispatch.
           </EmptyState>
@@ -105,6 +113,8 @@ export default async function CompetePage() {
           </div>
         ) : null}
       </Section>
+
+      <ExploreMore current="/compete" />
     </div>
   );
 }
