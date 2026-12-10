@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { avatarUrl, initials } from "@/lib/format";
 import { Icon, type IconName } from "@/components/icons";
+// The picture needs a click handler, so it lives in its own client component.
+// Re-exported below to keep one import path for pages.
+import { Avatar } from "@/components/avatar";
 
 export function PageHeader({
   eyebrow,
@@ -107,50 +109,7 @@ export function EmptyState({
   );
 }
 
-export function Avatar({
-  discordId,
-  hash,
-  name,
-  size = 32,
-  className = "",
-}: {
-  discordId: string;
-  hash: string | null;
-  name: string;
-  size?: number;
-  className?: string;
-}) {
-  const src = avatarUrl(discordId, hash, Math.max(64, size * 3));
-  const style = { width: size, height: size };
-  if (src) {
-    return (
-      // Discord's CDN returns a fixed set of sizes; uploading through next/image
-      // is unnecessary here and complicates deployment.
-      <img
-        className={`avatar ${className}`}
-        style={style}
-        src={src}
-        alt=""
-        width={size}
-        height={size}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-      />
-    );
-  }
-  return (
-    <span
-      className={`avatar-fallback ${className}`}
-      style={{
-        ...style,
-        fontSize: Math.max(9, Math.round(size * 0.34)),
-      }}
-      aria-hidden="true"
-    >
-      {initials(name)}
-    </span>
-  );
-}
+export { Avatar };
 
 export function Person({
   discordId,

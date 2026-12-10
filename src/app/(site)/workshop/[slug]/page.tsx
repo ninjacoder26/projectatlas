@@ -45,6 +45,7 @@ export default async function ProjectPage({
     <div className="shell page page-workshop">
       <div className="narrow" style={{ margin: "0 auto" }}>
         <BackLink href="/workshop" label="Workshop" />
+        <article className="sheet">
         <header className="detail-head">
           <div className="eyebrow">
             {titleCase(project.category)} · {titleCase(project.dev_status.replace(/_/g, " "))}
@@ -116,6 +117,7 @@ export default async function ProjectPage({
         <div style={{ marginTop: 32 }}>
           <Markdown text={project.description} />
         </div>
+        </article>
 
         {contributors.length > 0 ? (
           <div style={{ marginTop: 40 }}>

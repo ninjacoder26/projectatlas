@@ -137,9 +137,18 @@ export function titleCase(value: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
+/**
+ * Discord's CDN only accepts power-of-two sizes. Any other value (84, 204…)
+ * answers 400, which showed as a broken image, so sizes are rounded up here.
+ * Animated hashes start with `a_` and only decode from the GIF endpoint.
+ */
+const AVATAR_SIZES = [16, 32, 64, 128, 256, 512, 1024, 2048, 4096];
+
 export function avatarUrl(discordId: string, hash: string | null, size = 96): string | null {
   if (!hash) return null;
-  return `https://cdn.discordapp.com/avatars/${discordId}/${hash}.png?size=${size}`;
+  const pixel = AVATAR_SIZES.find((step) => step >= size) ?? 4096;
+  const format = hash.startsWith("a_") ? "gif" : "png";
+  return `https://cdn.discordapp.com/avatars/${discordId}/${hash}.${format}?size=${pixel}`;
 }
 
 export function initials(name: string): string {

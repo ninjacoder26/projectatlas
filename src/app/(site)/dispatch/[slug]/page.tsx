@@ -31,9 +31,10 @@ export default async function AnnouncementPage({
   if (!canSeeDraft) notFound();
 
   return (
-    <div className="shell page">
+    <div className="shell page page-dispatch">
       <div className="narrow" style={{ margin: "0 auto" }}>
         <BackLink href="/dispatch" label="Atlas Dispatch" />
+        <article className="sheet">
         <header className="article-head">
           <div className="eyebrow">Dispatch · {titleCase(announcement.category)}</div>
           <h1 className="article-title">{announcement.title}</h1>
@@ -59,6 +60,7 @@ export default async function AnnouncementPage({
             A copy of this announcement was posted in the Atlas Discord server.
           </p>
         ) : null}
+        </article>
       </div>
     </div>
   );

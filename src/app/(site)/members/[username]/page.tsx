@@ -138,7 +138,12 @@ export default async function MemberPage({
 
         <div className="cluster" style={{ marginTop: 20 }}>
           {website ? (
-            <a className="link-quiet meta" href={website} target="_blank" rel="noreferrer noopener">
+            <a
+              className="btn btn-sm"
+              href={website}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
               {website.replace(/^https?:\/\//, "")} ↗
             </a>
           ) : null}
@@ -208,12 +213,17 @@ export default async function MemberPage({
         </section>
 
         {isSelf && member.membership_state === "member" ? null : settings.community_discord_url ? (
-          <p className="hint">
-            <a href={settings.community_discord_url} target="_blank" rel="noreferrer noopener">
-              Join the Atlas Discord
-            </a>{" "}
-            to take part in events and tournaments.
-          </p>
+          <div className="cluster" style={{ marginTop: 24 }}>
+            <a
+              className="btn btn-sm"
+              href={settings.community_discord_url}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              Join the Atlas Discord ↗
+            </a>
+            <span className="hint">Take part in events and tournaments.</span>
+          </div>
         ) : null}
       </div>
     </div>

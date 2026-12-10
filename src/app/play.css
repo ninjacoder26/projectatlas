@@ -25,6 +25,8 @@
   --text-muted: #b7bcc4;
   --text-dim: #9aa1ac;
   --text-faint: #87909b;
+  /* Long-form body copy: a step brighter than --text-muted. */
+  --prose: #ccd2da;
 
   /* One shape. Chips, controls, cards. */
   --r-chip: 6px;
@@ -240,7 +242,33 @@
   letter-spacing: 0.05em;
 }
 
+/* A link that leaves the section is a control, so it looks like one. */
+a.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+a.more svg {
+  color: var(--area, var(--accent));
+}
+
 a.more:hover {
+  background: var(--surface-3);
+  border-color: var(--area-line, var(--line-strong));
   color: var(--area-strong, var(--text));
 }
 
@@ -1211,6 +1239,173 @@ a.hp-row:hover .hp-name {
   .icon-button,
   .menu-toggle {
     min-height: 40px;
+  }
+}
+
+/* ------------------------------------------------ long-form reading */
+
+/* Prose used to sit straight on the page background. It now shares the card
+   surface, radius and padding of the rest of the site, so a Dispatch post or
+   a project page reads as one block instead of loose lines. */
+.sheet {
+  position: relative;
+  margin-top: 18px;
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--area, var(--accent)), transparent 68%);
+}
+
+.sheet .article-head,
+.sheet .detail-head {
+  margin: 0;
+  padding-bottom: 20px;
+  max-width: none;
+}
+
+.sheet .article {
+  max-width: 70ch;
+  margin-top: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.sheet .project-image {
+  margin-top: 24px;
+}
+
+.article {
+  max-width: 74ch;
+  margin: 0;
+  padding: clamp(18px, 2.6vw, 30px) clamp(18px, 2.8vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.article > :first-child {
+  margin-top: 0;
+}
+
+.article p,
+.article li,
+.article blockquote {
+  color: var(--prose);
+}
+
+.article p {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.article h2 {
+  margin-top: 30px;
+}
+
+.article h3 {
+  margin-top: 24px;
+}
+
+.article a {
+  color: var(--area-strong, var(--accent-strong));
+  border-bottom-color: var(--area-line, var(--accent-line));
+}
+
+.article hr {
+  border-color: var(--line);
+}
+
+/* Byline: one line, dot separated, no mono shouting. */
+.article-byline {
+  gap: 4px 0;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  color: var(--text-faint);
+}
+
+.article-byline > span + span::before {
+  content: "·";
+  margin: 0 9px;
+  color: var(--line-strong);
+}
+
+/* Detail facts as a card instead of bare ruled rows. */
+.kv {
+  grid-template-columns: minmax(96px, 150px) minmax(0, 1fr);
+  padding: 4px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.kv dt {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-faint);
+}
+
+.kv dd {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.kv > div:last-child dt,
+.kv > div:last-child dd {
+  border-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .sheet {
+    margin-top: 14px;
+    padding: 16px;
+  }
+
+  .article {
+    padding: 16px;
+  }
+
+  .sheet .article {
+    margin-top: 18px;
+    padding: 0;
+  }
+
+  .kv {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2px 14px;
+  }
+
+  .kv dt {
+    padding: 12px 0 0;
+    border-bottom: 0;
+  }
+
+  .kv dd {
+    padding: 2px 0 12px;
+  }
+
+  .kv > div:last-child dd {
+    border-bottom: 0;
+  }
+
+  .article-byline > span + span::before {
+    margin: 0 7px;
   }
 }
 
