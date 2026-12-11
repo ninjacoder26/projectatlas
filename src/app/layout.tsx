@@ -24,6 +24,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        {/* Every avatar comes from Discord's CDN. Opening the connection while
+            the HTML is still arriving saves a lookup and a handshake on the
+            first load. No request is made by the hint itself. */}
+        <link rel="preconnect" href="https://cdn.discordapp.com" />
+        <link rel="dns-prefetch" href="https://cdn.discordapp.com" />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -29,7 +29,18 @@ export function SiteChrome() {
       if (!href.startsWith("/") || href.startsWith("//")) return;
       router.prefetch(href);
     };
-    const timer = window.setTimeout(() => WARM_ROUTES.forEach(prefetch), 900);
+    // Warm the sections only once the first screen is painted and the browser
+    // has nothing else to do, so four background renders never compete with the
+    // first paint, the first images or a click. `timeout` keeps the fallback.
+    const warm = () => WARM_ROUTES.forEach(prefetch);
+    let stopWarm: () => void;
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(warm, { timeout: 2500 });
+      stopWarm = () => window.cancelIdleCallback(handle);
+    } else {
+      const handle = window.setTimeout(warm, 1500);
+      stopWarm = () => window.clearTimeout(handle);
+    }
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Element | null;
       const anchor = target?.closest?.('a[href^="/"]');
@@ -37,7 +48,7 @@ export function SiteChrome() {
     };
     document.addEventListener("pointerdown", onPointerDown, { passive: true });
     return () => {
-      window.clearTimeout(timer);
+      stopWarm();
       document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [router]);

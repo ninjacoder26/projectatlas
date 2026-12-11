@@ -3043,3 +3043,251 @@ a.more:hover {
     top: auto;
   }
 }
+
+/* ================================================== navigation, with play */
+/* The bar is a small map of the site. Each section keeps the colour it has
+   everywhere else, so the links are easy to tell apart before you read them:
+   Dispatch blue, Events amber, Compete coral, Workshop mint.
+
+   The colour shows in three places: a small turned square before each label,
+   the pill that follows the pointer, and the row of the page you are on in
+   the phone menu. On a phone the same colours stay, because touch has no
+   hover: a tinted row, a coloured mark on the icon, one active row.
+
+   Only colour, opacity and transform change, so no text moves and no frame is
+   wasted. Everything stops for a user who asks for reduced motion. */
+
+.site-header,
+.nav {
+  --nav-tone: var(--accent);
+}
+
+.nav[data-tone="dispatch"] { --nav-tone: var(--dsp); }
+.nav[data-tone="events"] { --nav-tone: var(--evt); }
+.nav[data-tone="compete"] { --nav-tone: var(--cmp); }
+.nav[data-tone="workshop"] { --nav-tone: var(--wrk); }
+
+.nav a[data-tone="dispatch"],
+.mobile-nav a[data-tone="dispatch"] { --tone: var(--dsp); }
+.nav a[data-tone="events"],
+.mobile-nav a[data-tone="events"] { --tone: var(--evt); }
+.nav a[data-tone="compete"],
+.mobile-nav a[data-tone="compete"] { --tone: var(--cmp); }
+.nav a[data-tone="workshop"],
+.mobile-nav a[data-tone="workshop"] { --tone: var(--wrk); }
+.mobile-nav a[data-tone="account"] { --tone: var(--accent); }
+
+/* ------------------------------------------------ the desktop bar */
+
+/* The moving pill takes the colour of the link under the pointer. */
+.nav-indicator {
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--nav-tone) 15%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--nav-tone) 34%, transparent),
+    0 10px 20px -18px var(--nav-tone);
+  transition:
+    transform 300ms var(--ease-spring),
+    width 300ms var(--ease-spring),
+    opacity 180ms ease,
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.nav-indicator[data-mode="hover"] {
+  background: color-mix(in srgb, var(--nav-tone) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nav-tone) 24%, transparent);
+}
+
+/* One small square per link, turned like a mark on a map. Quiet at rest,
+   lit when the pointer is on it or when it is the page you are on. */
+.nav a::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-right: 8px;
+  border-radius: 1.5px;
+  background: var(--tone, var(--nav-tone));
+  opacity: 0.45;
+  flex: none;
+  transform: rotate(45deg);
+  transition:
+    opacity 180ms ease,
+    transform 240ms var(--ease-spring),
+    box-shadow 240ms ease;
+}
+
+.nav a:hover::before,
+.nav a[aria-current="page"]::before {
+  opacity: 1;
+  transform: rotate(45deg) scale(1.25);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tone, var(--nav-tone)) 70%, transparent);
+}
+
+.nav a:hover {
+  color: color-mix(in srgb, var(--tone, var(--text)) 60%, #ffffff);
+}
+
+.nav a[aria-current="page"] {
+  color: color-mix(in srgb, var(--tone, var(--text)) 42%, #ffffff);
+}
+
+.nav a:active {
+  transform: scale(0.97);
+}
+
+/* The whole link is the target, so the press must not leave a mark behind. */
+.nav a {
+  transition:
+    color 160ms ease,
+    transform 180ms var(--ease-spring);
+}
+
+/* ------------------------------------------------------ the brand mark */
+
+.site-header .brand-mark {
+  transition:
+    transform 340ms var(--ease-spring),
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 260ms ease,
+    background 200ms ease;
+}
+
+.site-header .brand:hover .brand-mark,
+.site-header .brand:focus-visible .brand-mark {
+  transform: rotate(-8deg) scale(1.06);
+  border-color: var(--line-accent);
+  color: var(--accent-strong);
+  box-shadow:
+    0 0 0 3px var(--accent-soft),
+    0 12px 24px -18px var(--accent);
+}
+
+/* A new notification badge arrives with a small pop, then keeps a soft glow. */
+.site-header .dot {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 12px -2px color-mix(in srgb, var(--accent) 70%, transparent);
+  animation: dot-pop 340ms var(--ease-spring) both;
+}
+
+@keyframes dot-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* The menu button answers a tap on a phone, where no hover happens. */
+.menu-toggle {
+  transition:
+    color 140ms ease,
+    border-color 140ms ease,
+    background 160ms ease,
+    transform 200ms var(--ease-spring);
+}
+
+.menu-toggle:active {
+  transform: scale(0.93);
+}
+
+.menu-toggle[aria-expanded="true"] {
+  border-color: var(--line-strong);
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* ----------------------------------------------- the phone menu rows */
+
+.menu-leaf {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--tone, var(--accent)) 32%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tone, var(--accent)) 12%, transparent);
+  color: color-mix(in srgb, var(--tone, var(--accent)) 62%, #ffffff);
+  transition:
+    transform 260ms var(--ease-spring),
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+@media (max-width: 980px) {
+  .site-header .mobile-nav .shell > a {
+    gap: 11px;
+    min-height: 50px;
+    padding: 0 11px;
+    border-radius: 10px;
+    font-weight: 500;
+    transition:
+      background 160ms ease,
+      color 160ms ease,
+      transform 200ms var(--ease-spring);
+  }
+
+  .site-header .mobile-nav .shell > a:active {
+    transform: scale(0.985);
+  }
+
+  /* The row of the page you are on: the section colour in the bar, the wash
+     and the icon. It is the one row that reads as "here" on a phone. */
+  .site-header .mobile-nav .shell > a[aria-current="page"] {
+    color: color-mix(in srgb, var(--tone, var(--area)) 44%, #ffffff);
+    background: color-mix(in srgb, var(--tone, var(--area)) 11%, transparent);
+    box-shadow: inset 2px 0 0 var(--tone, var(--area));
+  }
+
+  .site-header .mobile-nav .shell > a[aria-current="page"] .menu-leaf {
+    border-color: color-mix(in srgb, var(--tone, var(--area)) 55%, transparent);
+    background: color-mix(in srgb, var(--tone, var(--area)) 20%, transparent);
+    color: color-mix(in srgb, var(--tone, var(--area)) 78%, #ffffff);
+    transform: scale(1.06);
+  }
+
+  /* The rows build in from the top, one just after the other, so the menu
+     opens like a list instead of a block. */
+  .site-header .mobile-nav[data-open="true"] .shell > a {
+    animation: menu-row-in 300ms var(--ease-spring) both;
+  }
+
+  .site-header .mobile-nav[data-open="true"] .shell > a:nth-child(1) { animation-delay: 10ms; }
+  .site-header .mobile-nav[data-open="true"] .shell > a:nth-child(2) { animation-delay: 45ms; }
+  .site-header .mobile-nav[data-open="true"] .shell > a:nth-child(3) { animation-delay: 80ms; }
+  .site-header .mobile-nav[data-open="true"] .shell > a:nth-child(4) { animation-delay: 115ms; }
+  .site-header .mobile-nav[data-open="true"] .shell > a:nth-child(n + 5) { animation-delay: 150ms; }
+}
+
+@keyframes menu-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+
+/* -------------------------------------------------------- no motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .mobile-nav[data-open="true"] .shell > a,
+  .site-header .dot {
+    animation: none;
+  }
+
+  .nav a:active,
+  .menu-toggle:active,
+  .site-header .mobile-nav .shell > a:active {
+    transform: none;
+  }
+
+  .site-header .brand:hover .brand-mark,
+  .site-header .brand:focus-visible .brand-mark {
+    transform: none;
+  }
+
+  .nav-indicator {
+    transition: none;
+  }
+}

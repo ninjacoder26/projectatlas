@@ -4,8 +4,14 @@ import Link from "next/link";
 import { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Icon, type IconName } from "@/components/icons";
 
-export type NavLink = { href: string; label: string };
+/**
+ * `tone` is the section colour the bar paints with, and `icon` is the mark the
+ * phone menu shows. Both come from the one link list, so the desktop bar and
+ * the phone menu can never drift apart.
+ */
+export type NavLink = { href: string; label: string; tone: string; icon: IconName };
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -33,6 +39,11 @@ export function SiteNav({ links }: { links: NavLink[] }) {
 
   const moveTo = useCallback((el: HTMLElement | null) => {
     if (!el) return;
+    // The pill takes the colour of the link it follows. Written straight to the
+    // element so a hover never costs a render.
+    const nav = navRef.current;
+    const tone = el.dataset.tone;
+    if (nav && tone) nav.dataset.tone = tone;
     setIndicator({ x: el.offsetLeft, width: el.offsetWidth });
   }, []);
 
@@ -44,6 +55,7 @@ export function SiteNav({ links }: { links: NavLink[] }) {
     if (active) {
       moveTo(active);
     } else {
+      delete nav.dataset.tone;
       setIndicator(null);
     }
   }, [moveTo]);
@@ -90,6 +102,7 @@ export function SiteNav({ links }: { links: NavLink[] }) {
         <Link
           key={link.href}
           href={link.href}
+          data-tone={link.tone}
           aria-current={isActive(pathname, link.href) ? "page" : undefined}
           onMouseEnter={(event) => {
             setMode(isActive(pathname, link.href) ? "active" : "hover");
@@ -179,13 +192,24 @@ export function MobileMenu({ links, signedIn }: { links: NavLink[]; signedIn: bo
             <Link
               key={link.href}
               href={link.href}
+              data-tone={link.tone}
               onClick={() => setOpen(false)}
               aria-current={isActive(pathname, link.href) ? "page" : undefined}
             >
+              <span className="menu-leaf" aria-hidden="true">
+                <Icon name={link.icon} size={16} />
+              </span>
               {link.label}
             </Link>
           ))}
-          <Link href={signedIn ? "/account" : "/login"} onClick={() => setOpen(false)}>
+          <Link
+            href={signedIn ? "/account" : "/login"}
+            data-tone="account"
+            onClick={() => setOpen(false)}
+          >
+            <span className="menu-leaf" aria-hidden="true">
+              <Icon name={signedIn ? "users" : "arrow-right"} size={16} />
+            </span>
             {signedIn ? "Your account" : "Sign in with Discord"}
           </Link>
         </div>

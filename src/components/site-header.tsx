@@ -7,10 +7,10 @@ import { Icon } from "@/components/icons";
 import { MobileMenu, SiteNav, type NavLink } from "@/components/site-nav";
 
 export const LINKS: NavLink[] = [
-  { href: "/dispatch", label: "Dispatch" },
-  { href: "/events", label: "Events" },
-  { href: "/compete", label: "Compete" },
-  { href: "/workshop", label: "Workshop" },
+  { href: "/dispatch", label: "Dispatch", tone: "dispatch", icon: "book" },
+  { href: "/events", label: "Events", tone: "events", icon: "calendar" },
+  { href: "/compete", label: "Compete", tone: "compete", icon: "trophy" },
+  { href: "/workshop", label: "Workshop", tone: "workshop", icon: "layers" },
 ];
 
 /** The parts that never depend on who is signed in. */
